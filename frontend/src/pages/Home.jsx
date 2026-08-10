@@ -1,0 +1,454 @@
+import React, { useState, useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import toast from 'react-hot-toast';
+
+import { issueService } from '../services/issueService';
+import Spinner from '../components/Spinner';
+
+// Helper to determine pin color based on Severity
+const getSeverityColor = (severity) => {
+  switch (severity?.toLowerCase()) {
+    case 'critical': return '#dc2626';
+    case 'high': return '#ea580c';
+    case 'medium': return '#d97706';
+    case 'low': return '#16a34a';
+    default: return '#2563eb';
+  }
+};
+
+// Custom SVG Pin Icon Generator
+const createCustomPinIcon = (severity) => {
+  const color = getSeverityColor(severity);
+  const svgHtml = `
+    <svg width="30" height="42" viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0px 3px 5px rgba(0,0,0,0.35));">
+      <path d="M12 0C5.37 0 0 5.37 0 12C0 21 12 36 12 36C12 36 24 21 24 12C24 5.37 18.63 0 12 0Z" fill="${color}"/>
+      <circle cx="12" cy="12" r="5" fill="white"/>
+    </svg>
+  `;
+
+  return L.divIcon({
+    html: svgHtml,
+    className: 'custom-colored-pin',
+    iconSize: [30, 42],
+    iconAnchor: [15, 42],
+    popupAnchor: [0, -38]
+  });
+};
+
+// Map controller to smoothly re-center map view
+const MapController = ({ center }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (center) map.flyTo(center, 15, { duration: 1.2 });
+  }, [center, map]);
+  return null;
+};
+
+// Ensures map recalculates canvas size on screen resize/orientation changes
+const MapResizeHandler = () => {
+  const map = useMap();
+  useEffect(() => {
+    const handleResize = () => map.invalidateSize();
+    window.addEventListener('resize', handleResize);
+    
+    const timer = setTimeout(() => map.invalidateSize(), 250);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timer);
+    };
+  }, [map]);
+  return null;
+};
+
+// Map click listener to select coordinates for new pin
+const MapClickListener = ({ onMapClick }) => {
+  useMapEvents({
+    click(e) {
+      onMapClick([e.latlng.lat, e.latlng.lng]);
+    },
+  });
+  return null;
+};
+
+const Home = () => {
+  const [issues, setIssues] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState('All');
+  const [selectedPin, setSelectedPin] = useState(null);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mapCenter, setMapCenter] = useState([17.3850, 78.4867]);
+  const [userLocationMarker, setUserLocationMarker] = useState(null);
+  const [isSearching, setIsSearching] = useState(false);
+
+  // New Pin Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [photoInputType, setPhotoInputType] = useState('file');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newPin, setNewPin] = useState({
+    title: '',
+    category: 'Waste',
+    severity: 'Medium',
+    lat: '17.3850',
+    lng: '78.4867',
+    imageUrl: '',
+  });
+
+  // --- FETCH MAP PINS FROM API ---
+  useEffect(() => {
+    fetchPins();
+  }, []);
+
+  const fetchPins = async () => {
+    try {
+      setLoading(true);
+      const data = await issueService.getAllIssues();
+      setIssues(Array.isArray(data) ? data : []);
+    } catch (err) {
+      toast.error('Failed to load map pins: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredIssues = activeFilter === 'All' 
+    ? issues 
+    : issues.filter(issue => issue.status === activeFilter);
+
+  // File upload to base64 converter
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file.');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('File size exceeds 5MB limit.');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewPin(prev => ({ ...prev, imageUrl: reader.result }));
+        toast.success('Image attached successfully!');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSearchLocation = async (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    setIsSearching(true);
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}`
+      );
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        const { lat, lon, display_name } = data[0];
+        const newCoords = [parseFloat(lat), parseFloat(lon)];
+        setMapCenter(newCoords);
+        setUserLocationMarker({ lat: parseFloat(lat), lng: parseFloat(lon), label: display_name });
+        toast.success('Found location!');
+      } else {
+        toast.error('Location not found.');
+      }
+    } catch (err) {
+      toast.error('Failed to search location.');
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleLocateMe = () => {
+    if (!navigator.geolocation) return toast.error('Geolocation is not supported by your browser.');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = [pos.coords.latitude, pos.coords.longitude];
+        setMapCenter(coords);
+        setUserLocationMarker({ lat: coords[0], lng: coords[1], label: 'Your Current Location' });
+        toast.success('Located your position!');
+      },
+      () => toast.error('Unable to retrieve your current location.')
+    );
+  };
+
+  const handleMapClick = (coords) => {
+    setNewPin(prev => ({
+      ...prev,
+      lat: coords[0].toFixed(5),
+      lng: coords[1].toFixed(5)
+    }));
+    setIsModalOpen(true);
+  };
+
+  // --- SUBMIT NEW PIN TO API ---
+  const handleCreatePin = async (e) => {
+    e.preventDefault();
+    if (!newPin.title.trim()) return toast.error('Please enter an issue title.');
+
+    try {
+      setIsSubmitting(true);
+      const payload = {
+        title: newPin.title,
+        category: newPin.category,
+        severity: newPin.severity,
+        lat: parseFloat(newPin.lat),
+        lng: parseFloat(newPin.lng),
+        imageUrl: newPin.imageUrl.trim()
+      };
+
+      const createdPin = await issueService.createIssue(payload);
+      setIssues([createdPin, ...issues]);
+      setMapCenter([createdPin.lat || payload.lat, createdPin.lng || payload.lng]);
+      setSelectedPin(createdPin);
+      setIsModalOpen(false);
+      toast.success('📌 Pin dropped successfully!');
+      
+      // Reset Form
+      setNewPin({
+        title: '',
+        category: 'Waste',
+        severity: 'Medium',
+        lat: mapCenter[0].toFixed(5),
+        lng: mapCenter[1].toFixed(5),
+        imageUrl: ''
+      });
+    } catch (err) {
+      toast.error('Failed to create pin: ' + err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="home-container">
+      {/* Sidebar Bulletin */}
+      <aside className="home-sidebar">
+        <div className="sidebar-header">
+          <h2>Local Reports</h2>
+          <button className="btn-report" onClick={() => setIsModalOpen(true)}>
+            + New Pin
+          </button>
+        </div>
+
+        <div className="filter-tabs">
+          {['All', 'Pending', 'In Progress', 'Resolved'].map(status => (
+            <button
+              key={status}
+              className={`filter-tab ${activeFilter === status ? 'active' : ''}`}
+              onClick={() => setActiveFilter(status)}
+            >
+              {status}
+            </button>
+          ))}
+        </div>
+
+        <div className="issues-list">
+          {loading ? (
+            <Spinner label="Fetching map pins..." />
+          ) : filteredIssues.length > 0 ? (
+            filteredIssues.map((issue) => (
+              <div 
+                key={issue._id || issue.id} 
+                className={`issue-card ${selectedPin?._id === issue._id ? 'selected' : ''}`}
+                onClick={() => {
+                  setSelectedPin(issue);
+                  setMapCenter([issue.lat, issue.lng]);
+                }}
+              >
+                {issue.imageUrl && (
+                  <div className="issue-card-image">
+                    <img src={issue.imageUrl} alt={issue.title} />
+                  </div>
+                )}
+                <div className="issue-card-header">
+                  <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
+                    {issue.status}
+                  </span>
+                  <span className="issue-date">{issue.createdAt ? issue.createdAt.split('T')[0] : issue.date}</span>
+                </div>
+                <h3 className="issue-title">{issue.title}</h3>
+                <div className="issue-meta">
+                  <span className="issue-category">🏷️ {issue.category}</span>
+                  <span className={`severity-dot ${issue.severity?.toLowerCase()}`}>
+                    ● {issue.severity}
+                  </span>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>No reports found.</p>
+          )}
+        </div>
+      </aside>
+
+      {/* Main Responsive Map Area */}
+      <main className="map-area">
+        <div className="map-search-overlay">
+          <form onSubmit={handleSearchLocation} className="search-form">
+            <input
+              type="text"
+              placeholder="Search address, area, or city..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="map-search-input"
+            />
+            <button type="submit" className="btn-search-map" disabled={isSearching}>
+              {isSearching ? '⌛' : '🔍 Search'}
+            </button>
+          </form>
+          <button onClick={handleLocateMe} className="btn-locate-me">📍 Locate Me</button>
+        </div>
+
+        <MapContainer center={mapCenter} zoom={14} style={{ width: '100%', height: '100%' }} zoomControl={false}>
+          <MapController center={mapCenter} />
+          <MapResizeHandler />
+          <MapClickListener onMapClick={handleMapClick} />
+          
+          <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          
+          {userLocationMarker && (
+            <Marker position={[userLocationMarker.lat, userLocationMarker.lng]}>
+              <Popup>{userLocationMarker.label}</Popup>
+            </Marker>
+          )}
+
+          {filteredIssues.map((issue) => (
+            <Marker 
+              key={issue._id || issue.id} 
+              position={[issue.lat, issue.lng]}
+              icon={createCustomPinIcon(issue.severity)}
+              eventHandlers={{ click: () => setSelectedPin(issue) }}
+            >
+              <Popup>
+                <div className="map-popup-content">
+                  {issue.imageUrl && (
+                    <img src={issue.imageUrl} alt={issue.title} className="popup-image" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }} />
+                  )}
+                  <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
+                    {issue.status}
+                  </span>
+                  <h4 style={{ margin: '6px 0' }}>{issue.title}</h4>
+                  <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Severity:</strong> <span style={{ color: getSeverityColor(issue.severity), fontWeight: 'bold' }}>{issue.severity}</span></p>
+                  <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Category:</strong> {issue.category}</p>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </main>
+
+      {/* New Pin Dropper Modal */}
+      {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>📌 Drop Environmental Pin</h3>
+              <button className="btn-close" onClick={() => setIsModalOpen(false)}>✕</button>
+            </div>
+            
+            <form onSubmit={handleCreatePin} className="modal-form">
+              <label>Issue Title</label>
+              <input 
+                type="text" 
+                placeholder="e.g., Overflowing Trash Bin" 
+                value={newPin.title}
+                onChange={(e) => setNewPin({ ...newPin, title: e.target.value })}
+                required
+              />
+
+              <div style={{ marginBottom: '12px' }}>
+                <label>Add Incident Photo (Optional)</label>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <button 
+                    type="button" 
+                    onClick={() => { setPhotoInputType('file'); setNewPin({ ...newPin, imageUrl: '' }); }}
+                    style={{ padding: '4px 12px', fontSize: '0.8rem', borderRadius: '6px', border: '1px solid #cbd5e1', background: photoInputType === 'file' ? '#2563eb' : '#f8fafc', color: photoInputType === 'file' ? '#fff' : '#334155', cursor: 'pointer' }}
+                  >
+                    📁 Upload File
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => { setPhotoInputType('url'); setNewPin({ ...newPin, imageUrl: '' }); }}
+                    style={{ padding: '4px 12px', fontSize: '0.8rem', borderRadius: '6px', border: '1px solid #cbd5e1', background: photoInputType === 'url' ? '#2563eb' : '#f8fafc', color: photoInputType === 'url' ? '#fff' : '#334155', cursor: 'pointer' }}
+                  >
+                    🔗 Image URL
+                  </button>
+                </div>
+
+                {photoInputType === 'file' ? (
+                  <input type="file" accept="image/*" onChange={handleFileUpload} style={{ fontSize: '0.85rem' }} />
+                ) : (
+                  <input 
+                    type="url" 
+                    placeholder="https://example.com/photo.jpg" 
+                    value={newPin.imageUrl}
+                    onChange={(e) => setNewPin({ ...newPin, imageUrl: e.target.value })}
+                  />
+                )}
+
+                {newPin.imageUrl && (
+                  <div style={{ marginTop: '8px', position: 'relative', display: 'inline-block' }}>
+                    <img src={newPin.imageUrl} alt="Preview" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+                    <button 
+                      type="button"
+                      onClick={() => setNewPin({ ...newPin, imageUrl: '' })}
+                      style={{ position: 'absolute', top: '-6px', right: '-6px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: '20px', height: '20px', cursor: 'pointer', fontSize: '11px' }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <label>Category</label>
+              <select value={newPin.category} onChange={(e) => setNewPin({ ...newPin, category: e.target.value })}>
+                <option value="Waste">Waste / Dumping</option>
+                <option value="Infrastructure">Infrastructure</option>
+                <option value="Water">Water Leak / Pollution</option>
+                <option value="Public Property">Public Property</option>
+              </select>
+
+              <label>Severity</label>
+              <select value={newPin.severity} onChange={(e) => setNewPin({ ...newPin, severity: e.target.value })}>
+                <option value="Low">🟢 Low</option>
+                <option value="Medium">🟡 Medium</option>
+                <option value="High">🟠 High</option>
+                <option value="Critical">🔴 Critical</option>
+              </select>
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <div style={{ flex: 1 }}>
+                  <label>Latitude</label>
+                  <input type="number" step="any" value={newPin.lat} onChange={(e) => setNewPin({ ...newPin, lat: e.target.value })} required />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label>Longitude</label>
+                  <input type="number" step="any" value={newPin.lng} onChange={(e) => setNewPin({ ...newPin, lng: e.target.value })} required />
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button type="button" className="btn-cancel" onClick={() => setIsModalOpen(false)}>Cancel</button>
+                <button type="submit" className="btn-submit" disabled={isSubmitting}>
+                  {isSubmitting ? 'Saving Pin...' : 'Drop Marker Now'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Home;
