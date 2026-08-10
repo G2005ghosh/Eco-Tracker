@@ -3199,6 +3199,7 @@ textarea:focus-visible {
   top: 0; right: 0; bottom: 0; left: 0;
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(6, 95, 70, 0.85));
   z-index: 1;
+  opacity: 0.3 !important;
 }
 
 .auth-gov-brand-content {

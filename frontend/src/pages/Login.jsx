@@ -1,15 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import "../App.css"; // Make sure this points to wherever your CSS is saved!
+import '../App.css';
+
+const backgroundImages = [
+    'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80'
+];
 
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState('');
     const [greeting, setGreeting] = useState('');
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
     
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -20,6 +27,14 @@ const Login = () => {
         if (hour < 12) setGreeting('Good Morning');
         else if (hour < 18) setGreeting('Good Afternoon');
         else setGreeting('Good Evening');
+    }, []);
+
+    // Background image rotator slideshow
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentImageIndex((prevIndex) => (prevIndex + 1) % backgroundImages.length);
+        }, 5000); // Changes photo every 5 seconds
+        return () => clearInterval(timer);
     }, []);
 
     const handleLogin = async (e) => {
@@ -46,10 +61,13 @@ const Login = () => {
         <div className="auth-gov-page">
             <div className="auth-gov-card">
                 
-                {/* Left Brand Panel */}
+                {/* Left Brand Panel with Rotating Slideshow */}
                 <div 
                     className="auth-gov-panel auth-gov-brand" 
-                    style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80')" }}
+                    style={{ 
+                        backgroundImage: `url('${backgroundImages[currentImageIndex]}')`,
+                        transition: 'background-image 1s ease-in-out'
+                    }}
                 >
                     <div className="auth-gov-brand-content">
                         <h2>🏛️ CivicEnviro System</h2>
