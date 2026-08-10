@@ -21,11 +21,10 @@ const Register = () => {
     const navigate = useNavigate();
     const { register } = useAuth();
 
-    // Background image rotator slideshow
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentImageIndex((prevIndex) => (prevIndex + 1) % backgroundImages.length);
-        }, 5000); // Changes photo every 5 seconds
+        }, 5000);
         return () => clearInterval(timer);
     }, []);
 
@@ -51,14 +50,20 @@ const Register = () => {
     };
 
     return (
-        <div className="auth-gov-page">
+        <div 
+            className="auth-gov-page"
+            style={{ 
+                '--bg-image': `url('${backgroundImages[currentImageIndex]}')`,
+                transition: 'background-image 1s ease-in-out'
+            }}
+        >
             <div className="auth-gov-card">
                 
-                {/* Left Brand Panel with Rotating Slideshow */}
+                {/* Left Brand Panel for Mobile */}
                 <div 
                     className="auth-gov-panel auth-gov-brand" 
                     style={{ 
-                        backgroundImage: `url('${backgroundImages[currentImageIndex]}')`,
+                        '--bg-image': `url('${backgroundImages[currentImageIndex]}')`,
                         transition: 'background-image 1s ease-in-out'
                     }}
                 >
