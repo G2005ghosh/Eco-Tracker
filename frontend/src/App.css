@@ -2589,10 +2589,10 @@ textarea:focus-visible {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    scroll-behavior: auto;
-    transition-duration: 0.01ms;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -2601,8 +2601,22 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 4px solid #facc15; /* Gold outline for high visibility */
+  outline: 3px solid #facc15; /* Gold outline for high visibility */
   outline-offset: 2px;
+}
+
+/* ==========================================
+   DYNAMIC ANIMATIONS
+   ========================================== */
+@keyframes ticker-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes pulse-live {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
 /* ==========================================
@@ -2610,68 +2624,82 @@ textarea:focus-visible {
    ========================================== */
 .landing-wrapper.gov-theme {
   font-family: 'Public Sans', 'Inter', 'Roboto', Arial, sans-serif;
-  background-color: #f4f6f9;
-  color: #111827;
+  background-color: #f8fafc; /* Lighter, cleaner background */
+  color: #0f172a;
   line-height: 1.6;
+  overflow-x: hidden;
 }
 
 .gov-official-banner {
-  background-color: #111827;
-  color: #ffffff;
-  padding: 8px 24px;
+  background-color: #0f172a; /* Deep tech navy */
+  color: #e2e8f0;
+  padding: 10px 24px;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-family: Arial, sans-serif;
+  justify-content: space-between;
+  border-bottom: 3px solid #065f46; /* CivicEnviro Green */
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.5px;
 }
 
-.gov-official-banner span {
-  opacity: 0.9;
+.gov-official-banner .live-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  margin-right: 8px;
+  animation: pulse-live 2s infinite;
 }
 
 /* ==========================================
-   HERO SECTION (High Contrast)
+   HERO SECTION (High Contrast & Dynamic)
    ========================================== */
 .hero-pro {
-  padding: 6rem 2rem 4rem;
+  padding: 7rem 2rem 6rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   position: relative;
-  border-bottom: 8px solid #065f46; /* Forest Green base line */
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.9)), url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=80') center/cover;
+  color: #ffffff;
 }
 
 .hero-badge-gov {
-  background: #065f46;
+  background: rgba(6, 95, 70, 0.9);
   color: #ffffff;
-  padding: 6px 16px;
-  font-size: 0.875rem;
+  padding: 8px 18px;
+  font-size: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   border-radius: 4px;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  border: 1px solid #10b981;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
 .hero-heading {
-  font-size: 3.5rem;
+  font-size: 3.8rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   margin-bottom: 1.5rem;
-  max-width: 900px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  max-width: 950px;
+  letter-spacing: -1px;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.4);
 }
 
 .hero-description {
-  font-size: 1.25rem;
-  max-width: 800px;
-  margin-bottom: 2.5rem;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  font-size: 1.2rem;
+  max-width: 750px;
+  margin-bottom: 3rem;
+  color: #cbd5e1;
+  line-height: 1.7;
 }
 
 /* ==========================================
@@ -2679,243 +2707,316 @@ textarea:focus-visible {
    ========================================== */
 .hero-actions-container {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 3rem;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
 }
 
 .btn-gov-primary {
-  background-color: #065f46; /* Forest Green */
+  background-color: #065f46; 
   color: #ffffff;
-  padding: 14px 28px;
+  padding: 16px 32px;
   font-size: 1.1rem;
   font-weight: 700;
   border: 2px solid #065f46;
-  border-radius: 4px; /* Square-ish for official look */
+  border-radius: 4px;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
 .btn-gov-primary:hover {
   background-color: #047857;
   border-color: #047857;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 }
 
 .btn-gov-secondary {
-  background-color: #ffffff;
-  color: #1e3a8a; /* Navy */
-  padding: 14px 28px;
+  background-color: transparent;
+  color: #ffffff;
+  padding: 16px 32px;
   font-size: 1.1rem;
   font-weight: 700;
   border: 2px solid #ffffff;
   border-radius: 4px;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s, color 0.2s;
+  transition: all 0.2s ease-in-out;
 }
 
 .btn-gov-secondary:hover {
-  background-color: #e2e8f0;
-  border-color: #e2e8f0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 
 /* ==========================================
-   METRICS & TICKER
+   METRICS & LIVE TICKER
    ========================================== */
 .metrics-bar {
   display: flex;
-  background: rgba(15, 23, 42, 0.85); /* Solid Dark Navy */
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff; 
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #1e3a8a;
   border-radius: 6px;
-  padding: 1.5rem 3rem;
-  gap: 3rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  padding: 2rem 4rem;
+  gap: 4rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  /* 2. Change margin-top from -60px to a positive value */
+  margin-top: 1rem; 
+  position: relative;
+  z-index: 10;
+  max-width: 1000px;
 }
 
 .metric-box {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 1;
 }
 
 .metric-number {
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: 800;
+  color: #1e3a8a;
+  line-height: 1;
+  margin-bottom: 0.5rem;
 }
 
 .metric-label {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: #64748b;
 }
 
 .metric-divider {
   width: 1px;
+  background-color: #e2e8f0;
 }
 
 .ticker-banner {
-  background: #1e3a8a; /* Navy */
+  background: #1e3a8a; 
   color: white;
   display: flex;
-  padding: 0.75rem 1.5rem;
+  padding: 0;
   align-items: center;
-  border-bottom: 2px solid #1e40af;
+  border-bottom: 3px solid #172554;
+  overflow: hidden;
+  position: relative;
 }
 
 .ticker-label {
-  font-weight: 700;
-  padding-right: 1.5rem;
-  border-right: 2px solid rgba(255,255,255,0.2);
-  margin-right: 1.5rem;
+  font-weight: 800;
+  padding: 12px 24px;
+  background-color: #172554;
   white-space: nowrap;
+  z-index: 2;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+}
+
+.ticker-scroll-wrapper {
+  overflow: hidden;
+  flex: 1;
+  display: flex;
 }
 
 .ticker-scroll {
   display: flex;
-  gap: 2rem;
-  overflow: hidden;
+  gap: 3rem;
   white-space: nowrap;
   font-size: 0.95rem;
+  font-weight: 500;
+  padding: 12px 0;
+  animation: ticker-marquee 30s linear infinite;
+  min-width: 200%;
+}
+
+.ticker-scroll span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ticker-scroll span::before {
+  content: '•';
+  color: #10b981;
+  margin-right: 12px;
+  font-size: 1.2rem;
 }
 
 /* ==========================================
    PUBLIC SERVICES (Tabs & Cards)
    ========================================== */
 .features-pro-section, .categories-section, .gate-callout-section {
-  padding: 5rem 2rem;
+  padding: 6rem 2rem;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .section-header-center {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 3.5rem;
 }
 
 .section-tag {
   color: #065f46;
-  font-weight: 700;
-  font-size: 0.9rem;
-  letter-spacing: 1px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .section-header-center h2 {
   font-size: 2.5rem;
-  color: #111827;
+  color: #0f172a;
   margin-bottom: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
 .tab-buttons {
   display: flex;
   justify-content: center;
   gap: 1rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
   flex-wrap: wrap;
 }
 
 .tab-btn {
-  background: #ffffff;
-  border: 2px solid #cbd5e1;
-  padding: 12px 24px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  padding: 14px 28px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #475569;
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.2s;
 }
 
+.tab-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
 .tab-btn.active {
-  background: #1e3a8a; /* Navy */
+  background: #1e3a8a; 
   color: #ffffff;
   border-color: #1e3a8a;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
 }
 
 .tab-card-content {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-top: 4px solid #1e3a8a; /* Gov structural element */
-  padding: 3rem;
+  border-top: 4px solid #1e3a8a; 
+  padding: 3.5rem;
   display: flex;
-  gap: 3rem;
-  border-radius: 4px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  gap: 4rem;
+  border-radius: 6px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
 }
 
 .tab-card-text h3 {
-  font-size: 1.8rem;
-  color: #111827;
-  margin-bottom: 1rem;
+  font-size: 2rem;
+  color: #0f172a;
+  margin-bottom: 1.5rem;
+  font-weight: 800;
 }
 
 .tab-check-list {
   list-style: none;
   padding: 0;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 .tab-check-list li {
-  margin-bottom: 0.75rem;
-  font-weight: 500;
+  margin-bottom: 1rem;
+  font-weight: 600;
   color: #334155;
+  display: flex;
+  align-items: center;
+}
+
+.tab-check-list li::before {
+  content: '✓';
+  color: #065f46;
+  font-weight: 900;
+  margin-right: 12px;
+  font-size: 1.2rem;
 }
 
 .tab-card-graphic {
-  font-size: 5rem;
+  font-size: 6rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1f5f9;
-  padding: 2rem;
-  border-radius: 4px;
-  min-width: 200px;
+  background: #f8fafc;
+  padding: 3rem;
+  border-radius: 6px;
+  min-width: 250px;
+  border: 1px dashed #cbd5e1;
 }
 
 /* ==========================================
    CATEGORY GRID
    ========================================== */
-.categories-section h2 {
-  text-align: center;
-  font-size: 2.5rem;
-  margin-bottom: 3rem;
-  color: #111827;
+.categories-section {
+  background-color: #f1f5f9; /* Slight off-white to separate sections */
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  max-width: 100%;
+}
+
+.categories-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 2rem;
 }
 
 .category-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  padding: 2rem;
+  border-radius: 6px;
+  padding: 2.5rem 2rem;
   text-align: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .category-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-  border-color: #94a3b8;
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -4px rgba(0,0,0,0.1);
+  border-color: #1e3a8a;
 }
 
 .cat-icon {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+  font-size: 3rem;
+  margin-bottom: 1.25rem;
+  display: inline-block;
 }
 
 .category-card h4 {
-  font-size: 1.25rem;
-  color: #1e3a8a;
+  font-size: 1.3rem;
+  color: #0f172a;
   margin-bottom: 0.75rem;
+  font-weight: 800;
+}
+
+.category-card p {
+  font-size: 0.95rem;
+  color: #64748b;
 }
 
 /* ==========================================
@@ -2924,80 +3025,133 @@ textarea:focus-visible {
 .gate-box-pro {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-left: 6px solid #b91c1c; /* Alert Red for required action */
-  padding: 3rem;
-  border-radius: 4px;
+  border-left: 6px solid #b91c1c; 
+  padding: 4rem 3rem;
+  border-radius: 6px;
   text-align: center;
-  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+  box-shadow: 0 15px 30px -5px rgba(0,0,0,0.08);
 }
 
 .gate-box-pro.welcome-pro {
-  border-left-color: #065f46; /* Green for success */
+  border-left-color: #065f46; 
 }
 
 .gate-badge {
   display: inline-block;
-  background: #fee2e2;
+  background: #fef2f2;
   color: #991b1b;
-  padding: 4px 12px;
-  font-weight: 700;
+  padding: 6px 16px;
+  font-weight: 800;
   font-size: 0.85rem;
   border-radius: 4px;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .gate-badge.green-badge {
-  background: #d1fae5;
+  background: #ecfdf5;
   color: #065f46;
 }
 
 .gate-buttons {
   display: flex;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
 }
 
 .btn-outline-dark {
   background: transparent;
-  color: #111827;
-  border: 2px solid #111827;
-  padding: 14px 28px;
+  color: #0f172a;
+  border: 2px solid #0f172a;
+  padding: 14px 32px;
   font-weight: 700;
   text-decoration: none;
   border-radius: 4px;
   transition: all 0.2s;
+  font-size: 1.05rem;
 }
 
 .btn-outline-dark:hover {
-  background: #111827;
+  background: #0f172a;
   color: #ffffff;
 }
 
 /* ==========================================
    RESPONSIVE OVERRIDES
    ========================================== */
+@media (max-width: 900px) {
+  .tab-card-content {
+    flex-direction: column;
+    padding: 2.5rem;
+    gap: 2rem;
+  }
+}
+
 @media (max-width: 768px) {
-  .hero-pro { padding: 4rem 1rem 3rem; }
-  .hero-heading { font-size: 2.2rem; }
-  .hero-description { font-size: 1rem; }
-  .metrics-bar { flex-direction: column; gap: 1.5rem; padding: 1.5rem; width: 100%; box-sizing: border-box; }
+  .gov-official-banner {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding: 12px;
+  }
+  
+  .hero-pro { padding: 5rem 1rem 4rem; }
+  .hero-heading { font-size: 2.5rem; }
+  .hero-description { font-size: 1.05rem; }
+  
+  .metrics-bar { 
+    flex-direction: column; 
+    gap: 2rem; 
+    padding: 2rem; 
+    width: 90%; 
+    margin: -30px auto 0;
+  }
   .metric-divider { display: none; }
-  .hero-actions-container { flex-direction: column; width: 100%; max-width: 300px; }
-  .ticker-banner { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-  .ticker-label { border-right: none; padding-right: 0; }
-  .tab-card-content { flex-direction: column; padding: 1.5rem; gap: 1.5rem; }
+  
+  .hero-actions-container {
+  display: flex;
+  gap: 1.25rem;
+  /* 1. Increase this bottom margin from 2rem to 4rem to push the box down */
+  margin-bottom: 4rem; 
+}
+  
+  .ticker-banner { flex-direction: column; align-items: stretch; }
+  .ticker-label { text-align: center; border-bottom: 1px solid #1e40af; }
+  
   .gate-buttons { flex-direction: column; }
+  .gate-box-pro { padding: 2.5rem 1.5rem; }
 }
 /* ========================================================================
    GOVERNMENT PORTAL AUTHENTICATION LAYOUTS (Login & Register)
+   Updated for "CivicEnviro System" - Clean, Professional & Dynamic
    ======================================================================== */
+
+/* --- Dynamic Live Animations --- */
+@keyframes pulse-emerald {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.auth-live-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: #10b981;
+  border-radius: 50%;
+  margin-right: 10px;
+  animation: pulse-emerald 2s infinite;
+}
+
+/* --- Base Page & Card Layout --- */
 .auth-gov-page {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100dvh;
-  background-color: #f4f6f9; /* Official light gray background */
+  background-color: #e2e8f0; /* Slightly darker gray to make the white card pop */
   font-family: 'Public Sans', 'Inter', 'Roboto', Arial, sans-serif;
   padding: 20px;
   width: 100%;
@@ -3009,26 +3163,26 @@ textarea:focus-visible {
   display: flex;
   flex-direction: row;
   width: 100%;
-  max-width: 900px;
+  max-width: 950px; /* Expanded slightly for a cleaner look */
   background-color: #ffffff;
-  border-radius: 4px; /* Sharper, more formal edges */
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 8px; /* Slightly softer but still formal */
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08); /* Premium shadow */
   overflow: hidden;
-  min-height: 550px;
-  border: 1px solid #e2e8f0;
-  border-top: 6px solid #1e3a8a; /* Municipal Navy blue top border */
+  min-height: 600px;
+  border: 1px solid #cbd5e1;
+  border-top: 5px solid #065f46; /* Updated to CivicEnviro Green */
 }
 
 .auth-gov-panel {
   flex: 1;
-  padding: 48px 40px;
+  padding: 56px 48px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
 }
 
-/* Left Branding Panel */
+/* --- Left Branding Panel --- */
 .auth-gov-brand {
   color: #ffffff;
   background-size: cover;
@@ -3038,105 +3192,124 @@ textarea:focus-visible {
   position: relative;
 }
 
-/* Navy overlay for text readability on images */
+/* Professional dual-tone gradient for the image overlay */
 .auth-gov-brand::before {
   content: '';
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
-  background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(15, 23, 42, 0.95));
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(6, 95, 70, 0.85));
   z-index: 1;
 }
 
 .auth-gov-brand-content {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
 }
 
 .auth-gov-brand-content h2 {
-  font-size: 28px;
+  font-size: 2.2rem;
   font-weight: 800;
-  margin: 0 0 12px 0;
+  margin: 0 0 16px 0;
+  letter-spacing: -0.5px;
 }
 
 .auth-gov-brand-content p {
-  font-size: 15px;
+  font-size: 1.05rem;
   line-height: 1.6;
-  opacity: 0.9;
-  margin: 0 0 28px 0;
+  color: #e2e8f0;
+  margin: 0 0 32px 0;
 }
 
 .auth-gov-checklist {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  font-size: 15px;
+  gap: 16px;
+  font-size: 1rem;
   font-weight: 500;
+  color: #f8fafc;
 }
 
 .auth-gov-checklist div {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-/* Right Form Panel */
+/* --- Right Form Panel --- */
 .auth-gov-form {
   background-color: #ffffff;
 }
 
 .auth-gov-form h1 {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
   color: #111827;
-  margin: 0 0 6px 0;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.5px;
 }
 
 .auth-gov-form-subtitle {
   font-size: 15px;
   color: #475569;
-  margin: 0 0 24px 0;
+  margin: 0 0 8px 0;
+}
+
+/* New Dynamic Greeting Style */
+.auth-gov-greeting {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #065f46;
+  margin-bottom: 24px;
 }
 
 .auth-gov-error {
-  padding: 12px;
-  background-color: #fee2e2;
+  padding: 14px;
+  background-color: #fef2f2;
   color: #991b1b;
   border-left: 4px solid #b91c1c;
   border-radius: 4px;
-  font-size: 15px;
+  font-size: 0.95rem;
   font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .auth-gov-form form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .auth-gov-form label {
   display: block;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #111827;
+  color: #334155;
   margin-bottom: 8px;
 }
 
 .auth-gov-form input {
   width: 100%;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 4px;
-  border: 1px solid #94a3b8;
-  background-color: #ffffff;
-  font-size: 15px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc; /* Subtle gray background for inactive inputs */
+  color: #0f172a;
+  font-size: 1rem;
   box-sizing: border-box;
-  transition: border-color 0.2s;
+  transition: all 0.2s ease-in-out;
   max-width: 100%;
 }
 
 .auth-gov-form input:focus {
+  background-color: #ffffff;
   border-color: #1e3a8a;
-  outline: 3px solid #facc15; /* Gold outline for accessibility */
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15); /* Modern, soft focus ring */
 }
 
 .password-input-wrapper {
@@ -3146,60 +3319,72 @@ textarea:focus-visible {
 }
 
 .password-input-wrapper input {
-  padding-right: 45px;
+  padding-right: 50px;
 }
 
 .password-toggle-btn {
   position: absolute;
-  right: 12px;
+  right: 14px;
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 18px;
-  color: #475569;
+  font-size: 1.1rem;
+  color: #64748b;
   padding: 0;
   display: flex;
   align-items: center;
+  transition: color 0.2s;
+}
+
+.password-toggle-btn:hover {
+  color: #1e3a8a;
 }
 
 .btn-gov-submit {
   width: 100%;
-  padding: 14px;
+  padding: 16px;
   border-radius: 4px;
   border: none;
-  background-color: #065f46; /* Forest Green */
+  background-color: #1e3a8a; /* Formal Navy */
   color: #ffffff;
-  font-size: 16px;
+  font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
-  margin-top: 8px;
-  transition: background-color 0.2s;
+  margin-top: 12px;
+  transition: background-color 0.2s, transform 0.1s;
   max-width: 100%;
 }
 
 .btn-gov-submit:hover {
-  background-color: #047857;
+  background-color: #1e40af;
+}
+
+.btn-gov-submit:active {
+  transform: translateY(1px);
 }
 
 .btn-gov-submit:disabled {
   background-color: #94a3b8;
   cursor: not-allowed;
+  transform: none;
 }
 
 .auth-gov-footer {
   text-align: center;
-  font-size: 15px;
+  font-size: 0.95rem;
   color: #475569;
-  margin-top: 24px;
+  margin-top: 28px;
 }
 
 .auth-gov-footer a {
-  color: #1e3a8a;
+  color: #065f46; /* Matching the CivicEnviro green */
   font-weight: 700;
   text-decoration: none;
+  transition: color 0.2s;
 }
 
 .auth-gov-footer a:hover {
+  color: #047857;
   text-decoration: underline;
 }
 
@@ -3216,39 +3401,48 @@ textarea:focus-visible {
   .auth-gov-card {
     flex-direction: column;
     min-height: 0;
-    max-width: 640px;
+    max-width: 100%;
     margin: auto;
+    border-top: 4px solid #065f46;
   }
 
   .auth-gov-panel {
     width: 100%;
-    padding: 2rem 1.5rem;
+    padding: 2.5rem 2rem;
     box-sizing: border-box;
   }
 
   .auth-gov-brand {
-    min-height: 250px;
+    min-height: 280px;
+    padding: 2rem;
   }
 }
 
 @media (max-width: 480px) {
   .auth-gov-page {
-    padding: 0.75rem;
+    padding: 0;
+    background-color: #ffffff; /* Seamless integration on small phones */
   }
 
   .auth-gov-card {
-    border-radius: 4px;
+    border-radius: 0;
+    border: none;
+    border-top: 4px solid #065f46;
+    box-shadow: none;
   }
 
   .auth-gov-panel {
-    padding: 1.5rem 1rem;
+    padding: 2rem 1.5rem;
   }
 
   .auth-gov-brand {
-    min-height: 220px;
+    min-height: 240px;
   }
 
-  .auth-gov-brand-content h2,
+  .auth-gov-brand-content h2 {
+    font-size: 1.8rem;
+  }
+  
   .auth-gov-form h1 {
     font-size: 1.8rem;
   }

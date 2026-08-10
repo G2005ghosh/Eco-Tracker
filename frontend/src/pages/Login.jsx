@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import "../App.css"; // Make sure this points to wherever your CSS is saved!
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -8,24 +9,18 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [greeting, setGreeting] = useState('');
+    
     const navigate = useNavigate();
     const { login } = useAuth();
 
-    // Municipal-style backgrounds
-    const backgrounds = [
-        'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80',
-    ];
-
-    const [currentBgIndex, setCurrentBgIndex] = useState(0);
-
+    // Dynamic time-based greeting
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentBgIndex((prevIndex) => (prevIndex + 1) % backgrounds.length);
-        }, 5000);
-        return () => clearInterval(interval);
-    }, [backgrounds.length]);
+        const hour = new Date().getHours();
+        if (hour < 12) setGreeting('Good Morning');
+        else if (hour < 18) setGreeting('Good Afternoon');
+        else setGreeting('Good Evening');
+    }, []);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -41,7 +36,7 @@ const Login = () => {
                 navigate('/home');
             }
         } catch (err) {
-            setError(err.message || 'Invalid credentials provided.');
+            setError(err.message || 'Authentication failed. Verify credentials.');
         } finally {
             setLoading(false);
         }
@@ -50,34 +45,33 @@ const Login = () => {
     return (
         <div className="auth-gov-page">
             <div className="auth-gov-card">
-                {/* LEFT BRANDING PANEL */}
+                
+                {/* Left Brand Panel */}
                 <div 
-                    className="auth-gov-panel auth-gov-brand"
-                    style={{ backgroundImage: `url(${backgrounds[currentBgIndex]})` }}
+                    className="auth-gov-panel auth-gov-brand" 
+                    style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80')" }}
                 >
                     <div className="auth-gov-brand-content">
-                        <div style={{ fontSize: '36px', marginBottom: '16px' }}>🏛️</div>
-                        <h2>Resident Portal</h2>
-                        <p>Authenticate your profile to access municipal reporting tools and track environmental public records.</p>
-                        
+                        <h2>🏛️ CivicEnviro System</h2>
+                        <p>Secure Municipal Access Portal.</p>
                         <div className="auth-gov-checklist">
-                            <div><span>✔️</span> File official environmental reports</div>
-                            <div><span>✔️</span> Access public records and statuses</div>
-                            <div><span>✔️</span> Communicate with municipal workers</div>
+                            <div>✓ Protected by Dept. of Environmental Protection</div>
+                            <div>✓ 256-bit Encrypted Connection</div>
+                            <div>✓ Monitored Access</div>
                         </div>
                     </div>
                 </div>
 
-                {/* RIGHT FORM PANEL */}
+                {/* Right Form Panel */}
                 <div className="auth-gov-panel auth-gov-form">
-                    <h1>Secure Login</h1>
-                    <p className="auth-gov-form-subtitle">Department of Environmental Protection</p>
+                    <h1>System Login</h1>
+                    <span className="auth-gov-greeting">{greeting}, Citizen.</span>
 
                     {error && <div className="auth-gov-error">{error}</div>}
 
                     <form onSubmit={handleLogin}>
                         <div>
-                            <label>Email Address</label>
+                            <label>Registered Email Address</label>
                             <input
                                 type="email"
                                 value={email}
@@ -88,20 +82,19 @@ const Login = () => {
                         </div>
 
                         <div>
-                            <label>Password</label>
+                            <label>Secure Password</label>
                             <div className="password-input-wrapper">
                                 <input
                                     type={showPassword ? 'text' : 'password'}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="Enter secure password"
+                                    placeholder="Enter authorization key"
                                     required
                                 />
                                 <button
                                     type="button"
                                     className="password-toggle-btn"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    title={showPassword ? 'Hide password' : 'Show password'}
                                 >
                                     {showPassword ? '🙈' : '👁️'}
                                 </button>
@@ -109,15 +102,15 @@ const Login = () => {
                         </div>
 
                         <button type="submit" className="btn-gov-submit" disabled={loading}>
-                            {loading ? 'Authenticating...' : 'Sign In'}
+                            {loading ? 'Authenticating...' : 'Authorize Access'}
                         </button>
                     </form>
 
                     <div className="auth-gov-footer">
-                        Don't have a resident account?{' '}
-                        <Link to="/register">Register Here</Link>
+                        Require portal access? <Link to="/register">Register Profile</Link>
                     </div>
                 </div>
+
             </div>
         </div>
     );

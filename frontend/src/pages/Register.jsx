@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import "../App.css"; // Make sure this points to wherever your CSS is saved!
 
 const Register = () => {
     const [name, setName] = useState('');
@@ -9,31 +10,16 @@ const Register = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    
     const navigate = useNavigate();
     const { register } = useAuth();
-
-    // Municipal-style backgrounds
-    const backgrounds = [
-        'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80',
-    ];
-
-    const [currentBgIndex, setCurrentBgIndex] = useState(0);
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentBgIndex((prevIndex) => (prevIndex + 1) % backgrounds.length);
-        }, 5000);
-        return () => clearInterval(interval);
-    }, [backgrounds.length]);
 
     const handleRegister = async (e) => {
         e.preventDefault();
         setError('');
 
         if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(password)) {
-            setError('Password must be at least 8 characters and include uppercase, lowercase, and a number.');
+            setError('Security standard not met: Password requires 8+ chars, upper/lowercase, and a number.');
             return;
         }
 
@@ -43,7 +29,7 @@ const Register = () => {
             await register(name, email, password);
             navigate('/login');
         } catch (err) {
-            setError(err.message || 'Registration failed. Please contact support.');
+            setError(err.message || 'Registration failed. Contact municipal IT support.');
         } finally {
             setLoading(false);
         }
@@ -52,28 +38,27 @@ const Register = () => {
     return (
         <div className="auth-gov-page">
             <div className="auth-gov-card">
-                {/* LEFT BRANDING PANEL */}
+                
+                {/* Left Brand Panel */}
                 <div 
-                    className="auth-gov-panel auth-gov-brand"
-                    style={{ backgroundImage: `url(${backgrounds[currentBgIndex]})` }}
+                    className="auth-gov-panel auth-gov-brand" 
+                    style={{ backgroundImage: "url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80')" }}
                 >
                     <div className="auth-gov-brand-content">
-                        <div style={{ fontSize: '36px', marginBottom: '16px' }}>🏛️</div>
-                        <h2>Citizen Registration</h2>
-                        <p>Create your official profile to submit real-time geographic hazard reports and maintain community safety.</p>
-                        
+                        <h2>🏛️ CivicEnviro System</h2>
+                        <p>Citizen Profile Initialization.</p>
                         <div className="auth-gov-checklist">
-                            <div><span>✔️</span> Obtain secure portal access</div>
-                            <div><span>✔️</span> Submit geographic hazard reports</div>
-                            <div><span>✔️</span> Track resolution transparency</div>
+                            <div>✓ Official records creation</div>
+                            <div>✓ Requires valid identification data</div>
+                            <div>✓ Subject to municipal verification</div>
                         </div>
                     </div>
                 </div>
 
-                {/* RIGHT FORM PANEL */}
+                {/* Right Form Panel */}
                 <div className="auth-gov-panel auth-gov-form">
-                    <h1>Create Account</h1>
-                    <p className="auth-gov-form-subtitle">Resident Registration System</p>
+                    <h1>Create Profile</h1>
+                    <span className="auth-gov-greeting">Initialize your municipal record.</span>
 
                     {error && <div className="auth-gov-error">{error}</div>}
 
@@ -84,13 +69,13 @@ const Register = () => {
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                placeholder="John Doe"
+                                placeholder="e.g. John Doe"
                                 required
                             />
                         </div>
 
                         <div>
-                            <label>Email Address</label>
+                            <label>Primary Email Address</label>
                             <input
                                 type="email"
                                 value={email}
@@ -107,14 +92,13 @@ const Register = () => {
                                     type={showPassword ? 'text' : 'password'}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="Create a strong password"
+                                    placeholder="Generate security key"
                                     required
                                 />
                                 <button
                                     type="button"
                                     className="password-toggle-btn"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    title={showPassword ? 'Hide password' : 'Show password'}
                                 >
                                     {showPassword ? '🙈' : '👁️'}
                                 </button>
@@ -122,15 +106,15 @@ const Register = () => {
                         </div>
 
                         <button type="submit" className="btn-gov-submit" disabled={loading}>
-                            {loading ? 'Creating Record...' : 'Register Profile'}
+                            {loading ? 'Processing...' : 'Initialize Profile'}
                         </button>
                     </form>
 
                     <div className="auth-gov-footer">
-                        Already have a registered account?{' '}
-                        <Link to="/login">Sign In Here</Link>
+                        Profile already exists? <Link to="/login">Authorize Access</Link>
                     </div>
                 </div>
+
             </div>
         </div>
     );

@@ -36,12 +36,14 @@ const Navbar = () => {
 
       {/* Navigation Links */}
       <div className={'nav-links' + (menuOpen ? ' is-open' : '')}>
-        <Link to="/home" onClick={() => setMenuOpen(false)}>
-          🗺️ Map Portal
-        </Link>
-
-        {user ? (
+        
+        {/* Everything inside this block ONLY shows to logged-in users */}
+        {user && (
           <>
+            <Link to="/home" onClick={() => setMenuOpen(false)}>
+              🗺️ Map Portal
+            </Link>
+
             {/* 📋 Explicit Link to My Reports Page */}
             <Link to="/my-reports" onClick={() => setMenuOpen(false)}>
               📋 My Reports
@@ -61,15 +63,6 @@ const Navbar = () => {
             <button className="nav-logout-btn" onClick={handleLogout}>
               Logout
             </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" onClick={() => setMenuOpen(false)}>
-              Login
-            </Link>
-            <Link to="/register" className="nav-register-btn" onClick={() => setMenuOpen(false)}>
-              Register
-            </Link>
           </>
         )}
       </div>
