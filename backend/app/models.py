@@ -7,6 +7,8 @@ def serialize_doc(doc):
     doc["_id"] = str(doc["_id"])
     if "userId" in doc and isinstance(doc["userId"], ObjectId):
         doc["userId"] = str(doc["userId"])
+    # Followers are internal subscription data and must not be exposed publicly.
+    doc.pop("followerIds", None)
     return doc
 
 def serialize_list(cursor):

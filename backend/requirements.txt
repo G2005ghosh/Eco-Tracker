@@ -1,9 +1,11 @@
 Flask
 flask-cors
+Flask-Limiter[redis]
 pymongo
 pymongo[srv]
 PyJWT
 python-dotenv
 werkzeug
 gunicorn
+cloudinary
 pytest

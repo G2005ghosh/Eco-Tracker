@@ -17,7 +17,6 @@ def register():
     name = data.get('name')
     email = data.get('email')
     password = data.get('password')
-    role = data.get('role', 'user')
 
     if not name or not email or not password:
         return jsonify({'error': 'Please fill in all required fields'}), 400
@@ -38,7 +37,9 @@ def register():
             'name': name,
             'email': email,
             'password': hashed_password,
-            'role': role,
+            # Public registration must never be able to assign privileged roles.
+            # Administrator accounts are provisioned separately by trusted staff.
+            'role': 'user',
             'createdAt': datetime.datetime.utcnow().isoformat()
         }
 
@@ -72,9 +73,11 @@ def login():
 
         if not user or not check_password_hash(user['password'], password):
             return jsonify({'error': 'Invalid email or password'}), 401
+        if user.get('isSuspended'):
+            return jsonify({'error': 'This account has been suspended. Please contact support.'}), 403
 
         token_hours = max(1, int(current_app.config.get('JWT_ACCESS_HOURS', 1)))
-        secret_key = current_app.config.get('SECRET_KEY', 'bc61513245692544365993c9549856aff6676baa5be3da33f690f1b669b0bcaf  ')
+        secret_key = current_app.config['JWT_SECRET_KEY']
         token = jwt.encode({
             'user_id': str(user['_id']),
             'role': user.get('role', 'user'),

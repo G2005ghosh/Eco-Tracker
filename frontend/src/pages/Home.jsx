@@ -114,6 +114,31 @@ const Home = () => {
     }
   };
 
+  const handleUpvote = async (issueId) => {
+    try {
+      const data = await issueService.upvoteIssue(issueId);
+      setIssues(issues.map(issue => 
+        (issue._id || issue.id) === issueId ? { ...issue, upvotes: data.upvotes } : issue
+      ));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleAddComment = async (issueId, text) => {
+    try {
+      const newComment = await issueService.addComment(issueId, text);
+      setIssues(issues.map(issue => {
+        if ((issue._id || issue.id) === issueId) {
+          return { ...issue, comments: [...(issue.comments || []), newComment] };
+        }
+        return issue;
+      }));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
   const filteredIssues = activeFilter === 'All' 
     ? issues 
     : issues.filter(issue => issue.status === activeFilter);
@@ -283,6 +308,43 @@ const Home = () => {
                     ● {issue.severity}
                   </span>
                 </div>
+                
+                <div className="issue-actions" style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleUpvote(issue._id || issue.id);
+                    }}
+                    style={{ background: 'none', border: '1px solid #cbd5e1', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer' }}
+                  >
+                    👍 {issue.upvotes?.length || 0}
+                  </button>
+                  <span style={{ fontSize: '0.9rem', color: '#64748b', display: 'flex', alignItems: 'center' }}>
+                    💬 {issue.comments?.length || 0}
+                  </span>
+                </div>
+                
+                {selectedPin?._id === issue._id && (
+                  <div className="issue-comments" style={{ marginTop: '15px', borderTop: '1px solid #e2e8f0', paddingTop: '10px' }}>
+                    <h4 style={{ margin: '0 0 10px 0' }}>Comments</h4>
+                    <div style={{ maxHeight: '150px', overflowY: 'auto', marginBottom: '10px' }}>
+                      {issue.comments?.length > 0 ? issue.comments.map(c => (
+                        <div key={c.id} style={{ fontSize: '0.85rem', marginBottom: '8px', padding: '6px', background: '#f8fafc', borderRadius: '4px' }}>
+                          <strong>{c.name}</strong> <span style={{ color: '#94a3b8' }}>{new Date(c.createdAt).toLocaleDateString()}</span>
+                          <p style={{ margin: '2px 0 0 0' }}>{c.text}</p>
+                        </div>
+                      )) : <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>No comments yet.</p>}
+                    </div>
+                    <form onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAddComment(issue._id || issue.id, e.target.comment.value);
+                      e.target.reset();
+                    }} style={{ display: 'flex', gap: '5px' }}>
+                      <input name="comment" type="text" placeholder="Add a comment..." required style={{ flex: 1, padding: '6px', borderRadius: '4px', border: '1px solid #cbd5e1' }} onClick={(e) => e.stopPropagation()} />
+                      <button type="submit" style={{ padding: '6px 12px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }} onClick={(e) => e.stopPropagation()}>Send</button>
+                    </form>
+                  </div>
+                )}
               </div>
             ))
           ) : (
@@ -309,12 +371,18 @@ const Home = () => {
           <button onClick={handleLocateMe} className="btn-locate-me">📍 Locate Me</button>
         </div>
 
-        <MapContainer center={mapCenter} zoom={14} style={{ width: '100%', height: '100%' }} zoomControl={false}>
+        <MapContainer center={mapCenter} zoom={14} style={{ width: '100%', height: '100%' }} zoomControl={false} preferCanvas={true}>
           <MapController center={mapCenter} />
           <MapResizeHandler />
           <MapClickListener onMapClick={handleMapClick} />
           
-          <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <TileLayer 
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' 
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
+            keepBuffer={4}
+            updateWhenZooming={false}
+            updateWhenIdle={true}
+          />
           
           {userLocationMarker && (
             <Marker position={[userLocationMarker.lat, userLocationMarker.lng]}>

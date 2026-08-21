@@ -1,36 +1,84 @@
 import datetime
-import base64
-import re
+import math
+import os
+import uuid
 from urllib.parse import urlparse
 from flask import Blueprint, request, jsonify, current_app
+from cloudinary import uploader
 from bson import ObjectId
 from app.models import serialize_doc, serialize_list
-from app.utils.decorators import token_required
+from app.utils.decorators import admin_required, token_required
 
 issue_bp = Blueprint('issues', __name__)
 
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
-DATA_IMAGE_PATTERN = re.compile(
-    r'^data:image/(jpeg|jpg|png|gif|webp);base64,([A-Za-z0-9+/=]+)$',
-    re.IGNORECASE
-)
+DUPLICATE_RADIUS_METERS = 500
+CATEGORY_REQUIREMENTS = {
+    'Waste': ('wasteType',),
+    'Water Leak': ('waterSource',),
+    'Air Pollution': ('pollutionSource',),
+    'Fallen Tree': ('obstruction',),
+    'Illegal Dumping': ('materialType',),
+}
+IMAGE_SIGNATURES = {
+    b'\x89PNG\r\n\x1a\n': 'png',
+    b'\xff\xd8\xff': 'jpg',
+    b'GIF87a': 'gif',
+    b'GIF89a': 'gif',
+    b'RIFF': 'webp',
+}
 
+
+def normalized_terms(value):
+    return {term for term in value.lower().split() if len(term) > 2}
+
+
+def distance_in_meters(lat_a, lng_a, lat_b, lng_b):
+    earth_radius = 6_371_000
+    lat_delta = math.radians(lat_b - lat_a)
+    lng_delta = math.radians(lng_b - lng_a)
+    a = (math.sin(lat_delta / 2) ** 2 + math.cos(math.radians(lat_a))
+         * math.cos(math.radians(lat_b)) * math.sin(lng_delta / 2) ** 2)
+    return earth_radius * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def find_duplicate_issue(db, title, category, lat, lng):
+    title_terms = normalized_terms(title)
+    for issue in db.issues.find({'status': {'$ne': 'Resolved'}}):
+        if issue.get('category') != category:
+            continue
+        issue_terms = normalized_terms(issue.get('title', ''))
+        overlap = len(title_terms & issue_terms)
+        if not overlap or overlap / max(len(title_terms), len(issue_terms), 1) < 0.6:
+            continue
+        if distance_in_meters(float(lat), float(lng), issue['lat'], issue['lng']) <= DUPLICATE_RADIUS_METERS:
+            return issue
+    return None
+
+
+def parse_timestamp(value):
+    if not value:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return None
 
 def validate_image_reference(image_url):
     if not image_url:
         return True
-    if not isinstance(image_url, str) or len(image_url) > 8 * 1024 * 1024:
+    if not isinstance(image_url, str) or len(image_url) > 2048:
         return False
-
-    data_match = DATA_IMAGE_PATTERN.match(image_url)
-    if data_match:
-        try:
-            return len(base64.b64decode(data_match.group(2), validate=True)) <= MAX_IMAGE_BYTES
-        except (ValueError, base64.binascii.Error):
-            return False
 
     parsed = urlparse(image_url)
     return parsed.scheme in {'http', 'https'} and bool(parsed.netloc) and len(image_url) <= 2048
+
+
+def detect_image_extension(file_stream):
+    header = file_stream.read(12)
+    file_stream.seek(0)
+    if header.startswith(b'RIFF') and header[8:12] == b'WEBP':
+        return 'webp'
+    return next((extension for signature, extension in IMAGE_SIGNATURES.items() if header.startswith(signature)), None)
 
 @issue_bp.route('', methods=['GET'])
 def get_all_issues():
@@ -53,6 +101,91 @@ def get_my_reports(current_user):
         print(f"❌ Error fetching user reports: {e}")
         return jsonify({'message': 'Database error'}), 500
 
+
+@issue_bp.route('/duplicates', methods=['GET'])
+@token_required
+def find_duplicates(current_user):
+    title = request.args.get('title', '').strip()
+    category = request.args.get('category', 'Waste')
+    try:
+        lat = float(request.args['lat'])
+        lng = float(request.args['lng'])
+    except (KeyError, TypeError, ValueError):
+        return jsonify({'message': 'Title, latitude, and longitude are required'}), 400
+
+    if not title:
+        return jsonify({'message': 'Title, latitude, and longitude are required'}), 400
+
+    duplicate = find_duplicate_issue(current_app.db, title, category, lat, lng)
+    return jsonify(serialize_doc(duplicate) if duplicate else None), 200
+
+
+@issue_bp.route('/impact', methods=['GET'])
+def get_public_impact():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    category_counts, hotspot_counts, resolution_hours = {}, {}, []
+    resolved_this_month = resolved_total = total_reports = 0
+    for issue in current_app.db.issues.find():
+        total_reports += 1
+        category = issue.get('category', 'Other')
+        category_counts[category] = category_counts.get(category, 0) + 1
+        hotspot = f"{round(float(issue.get('lat', 0)), 2)}, {round(float(issue.get('lng', 0)), 2)}"
+        hotspot_counts[hotspot] = hotspot_counts.get(hotspot, 0) + 1
+        if issue.get('status') == 'Resolved':
+            resolved_total += 1
+            history = issue.get('statusHistory', [])
+            resolved_event = next((event for event in reversed(history) if event.get('status') == 'Resolved'), None)
+            resolved_at = parse_timestamp((resolved_event or {}).get('updatedAt') or issue.get('updatedAt'))
+            created_at = parse_timestamp(issue.get('createdAt'))
+            if resolved_at and created_at:
+                if resolved_at.tzinfo is None:
+                    resolved_at = resolved_at.replace(tzinfo=datetime.timezone.utc)
+                if created_at.tzinfo is None:
+                    created_at = created_at.replace(tzinfo=datetime.timezone.utc)
+                resolution_hours.append((resolved_at - created_at).total_seconds() / 3600)
+                if resolved_at.year == now.year and resolved_at.month == now.month:
+                    resolved_this_month += 1
+    hotspots = [{'area': area, 'reports': count} for area, count in sorted(hotspot_counts.items(), key=lambda item: item[1], reverse=True)[:5]]
+    return jsonify({
+        'totalReports': total_reports,
+        'resolvedThisMonth': resolved_this_month,
+        'resolutionRate': round((resolved_total / total_reports) * 100) if total_reports else 0,
+        'averageResolutionHours': round(sum(resolution_hours) / len(resolution_hours), 1) if resolution_hours else None,
+        'categoryTrends': category_counts,
+        'hotspots': hotspots,
+    }), 200
+
+
+@issue_bp.route('/upload-image', methods=['POST'])
+@token_required
+def upload_image(current_user):
+    image = request.files.get('image')
+    if not image or not image.filename:
+        return jsonify({'message': 'Please select an image to upload'}), 400
+    if request.content_length and request.content_length > 5 * 1024 * 1024:
+        return jsonify({'message': 'Image must be 5MB or smaller'}), 400
+
+    extension = detect_image_extension(image.stream)
+    if not extension:
+        return jsonify({'message': 'Only PNG, JPEG, GIF, and WebP images are allowed'}), 400
+
+    if current_app.config['CLOUDINARY_ENABLED']:
+        try:
+            uploaded = uploader.upload(
+                image,
+                folder='eco-tracker/reports',
+                resource_type='image',
+                allowed_formats=['png', 'jpg', 'gif', 'webp'],
+            )
+            return jsonify({'imageUrl': uploaded['secure_url']}), 201
+        except Exception:
+            current_app.logger.exception('Cloudinary image upload failed')
+            return jsonify({'message': 'Image upload service is unavailable'}), 503
+
+    filename = f'{uuid.uuid4().hex}.{extension}'
+    image.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
+    return jsonify({'imageUrl': f"{request.url_root.rstrip('/')}/uploads/{filename}"}), 201
+
 @issue_bp.route('', methods=['POST'])
 @token_required
 def create_issue(current_user):
@@ -68,24 +201,46 @@ def create_issue(current_user):
     if not title or lat is None or lng is None:
         return jsonify({'message': 'Title, latitude, and longitude are required'}), 400
 
+    if category not in CATEGORY_REQUIREMENTS:
+        return jsonify({'message': 'Invalid issue category'}), 400
+    details = data.get('details', {})
+    if not isinstance(details, dict) or any(not details.get(field) for field in CATEGORY_REQUIREMENTS[category]):
+        return jsonify({'message': f'Please provide the required details for {category}.'}), 400
+
     image_url = data.get('imageUrl', '')
     if not validate_image_reference(image_url):
-        return jsonify({'message': 'Image must be a valid HTTP(S) URL or an image under 5MB.'}), 400
+        return jsonify({'message': 'Image must be a valid HTTP(S) URL.'}), 400
 
     try:
+        duplicate = find_duplicate_issue(db, title, category, lat, lng)
+        if duplicate:
+            return jsonify({
+                'message': 'A similar unresolved report already exists nearby.',
+                'duplicate': serialize_doc(duplicate),
+            }), 409
+
         issue_doc = {
             'title': title,
             'category': category,
             'severity': severity,
+            'details': details,
             'lat': float(lat),
             'lng': float(lng),
             'imageUrl': image_url,
             'status': 'Pending',
+            'statusHistory': [{
+                'status': 'Pending',
+                'updatedAt': datetime.datetime.utcnow().isoformat(),
+                'message': 'Report submitted',
+            }],
+            'followerIds': [],
+            'upvotes': [],
+            'comments': [],
             'userId': current_user['_id'],
             'reportedBy': current_user.get('name', 'Citizen'),
-            'createdAt': datetime.datetime.utcnow().isoformat()
+            'createdAt': datetime.datetime.utcnow().isoformat(),
+            'updatedAt': datetime.datetime.utcnow().isoformat(),
         }
-
         result = db.issues.insert_one(issue_doc)
         issue_doc['_id'] = str(result.inserted_id)
         
@@ -99,8 +254,41 @@ def create_issue(current_user):
         print(f"❌ Error creating issue: {e}")
         return jsonify({'message': 'Internal server error while saving issue'}), 500
 
-@issue_bp.route('/<issue_id>', methods=['PUT', 'PATCH'])
+
+@issue_bp.route('/<issue_id>/follow', methods=['POST'])
 @token_required
+def follow_issue(current_user, issue_id):
+    try:
+        issue_object_id = ObjectId(issue_id)
+        user_object_id = ObjectId(current_user['_id'])
+    except Exception:
+        return jsonify({'message': 'Invalid issue ID'}), 400
+
+    issue = current_app.db.issues.find_one({'_id': issue_object_id})
+    if not issue:
+        return jsonify({'message': 'Issue not found'}), 404
+
+    if user_object_id not in issue.get('followerIds', []):
+        current_app.db.issues.update_one(
+            {'_id': issue_object_id},
+            {'$addToSet': {'followerIds': user_object_id}},
+        )
+
+    return jsonify({'message': 'You will receive updates for this report.'}), 200
+
+
+@issue_bp.route('/notifications', methods=['GET'])
+@token_required
+def get_notifications(current_user):
+    try:
+        user_object_id = ObjectId(current_user['_id'])
+        issues = list(current_app.db.issues.find({'followerIds': user_object_id}).sort('updatedAt', -1))
+        return jsonify(serialize_list(issues)), 200
+    except Exception:
+        return jsonify({'message': 'Unable to load notifications'}), 500
+
+@issue_bp.route('/<issue_id>', methods=['PUT', 'PATCH'])
+@admin_required
 def update_issue(current_user, issue_id):
     db = current_app.db
     data = request.get_json()
@@ -113,15 +301,33 @@ def update_issue(current_user, issue_id):
     if 'severity' in data:
         update_fields['severity'] = data['severity']
 
+    if data.get('status') == 'Resolved':
+        resolution_note = data.get('adminNote', '').strip()
+        resolution_photo_url = data.get('resolutionPhotoUrl', '').strip()
+        if not resolution_note:
+            return jsonify({'message': 'A resolution note is required before resolving a report'}), 400
+        if resolution_photo_url and not validate_image_reference(resolution_photo_url):
+            return jsonify({'message': 'Resolution photo must be a valid HTTP(S) URL'}), 400
+        update_fields['resolutionNote'] = resolution_note
+        update_fields['resolutionPhotoUrl'] = resolution_photo_url
+
     if not update_fields:
         return jsonify({'message': 'No valid fields provided for update'}), 400
 
     try:
         obj_id = ObjectId(issue_id)
+        update_fields['updatedAt'] = datetime.datetime.utcnow().isoformat()
+        database_update = {'$set': update_fields}
+        if 'status' in update_fields:
+            database_update['$push'] = {'statusHistory': {
+                'status': update_fields['status'],
+                'updatedAt': update_fields['updatedAt'],
+                'message': data.get('adminNote', 'Status updated by the response team'),
+            }}
         
         result = db.issues.update_one(
             {'_id': obj_id},
-            {'$set': update_fields}
+            database_update,
         )
 
         if result.matched_count == 0:
@@ -133,3 +339,84 @@ def update_issue(current_user, issue_id):
     except Exception as e:
         print(f"❌ Error updating issue: {e}")
         return jsonify({'message': 'Invalid format or database error'}), 400
+
+@issue_bp.route('/<issue_id>/upvote', methods=['POST'])
+@token_required
+def toggle_upvote(current_user, issue_id):
+    try:
+        obj_id = ObjectId(issue_id)
+        user_id = str(current_user['_id'])
+    except Exception:
+        return jsonify({'message': 'Invalid issue ID'}), 400
+
+    db = current_app.db
+    issue = db.issues.find_one({'_id': obj_id})
+    if not issue:
+        return jsonify({'message': 'Issue not found'}), 404
+        
+    upvotes = issue.get('upvotes', [])
+    if user_id in upvotes:
+        upvotes.remove(user_id)
+        message = 'Upvote removed'
+    else:
+        upvotes.append(user_id)
+        message = 'Upvote added'
+        
+    db.issues.update_one({'_id': obj_id}, {'$set': {'upvotes': upvotes}})
+    return jsonify({'message': message, 'upvotes': upvotes}), 200
+
+
+@issue_bp.route('/<issue_id>/comments', methods=['POST'])
+@token_required
+def add_comment(current_user, issue_id):
+    data = request.get_json()
+    text = data.get('text', '').strip()
+    if not text:
+        return jsonify({'message': 'Comment text is required'}), 400
+        
+    try:
+        obj_id = ObjectId(issue_id)
+    except Exception:
+        return jsonify({'message': 'Invalid issue ID'}), 400
+
+    db = current_app.db
+    issue = db.issues.find_one({'_id': obj_id})
+    if not issue:
+        return jsonify({'message': 'Issue not found'}), 404
+        
+    new_comment = {
+        'id': uuid.uuid4().hex,
+        'userId': str(current_user['_id']),
+        'name': current_user.get('name', 'Citizen'),
+        'text': text,
+        'createdAt': datetime.datetime.utcnow().isoformat()
+    }
+    
+    db.issues.update_one(
+        {'_id': obj_id},
+        {'$push': {'comments': new_comment}}
+    )
+    
+    return jsonify(new_comment), 201
+
+@issue_bp.route('/user-stats', methods=['GET'])
+@token_required
+def get_user_stats(current_user):
+    db = current_app.db
+    user_id_str = str(current_user['_id'])
+    
+    reports_count = db.issues.count_documents({'userId': user_id_str})
+    
+    user_reports = list(db.issues.find({'userId': user_id_str}))
+    total_upvotes_received = sum(len(report.get('upvotes', [])) for report in user_reports)
+    
+    all_issues = list(db.issues.find({'comments.userId': user_id_str}))
+    total_comments_made = sum(
+        1 for issue in all_issues for c in issue.get('comments', []) if c.get('userId') == user_id_str
+    )
+    
+    return jsonify({
+        'reportsCount': reports_count,
+        'upvotesReceived': total_upvotes_received,
+        'commentsMade': total_comments_made
+    }), 200

@@ -6,7 +6,17 @@ export const getAdminStats = async () => {
 };
 
 export const getAllUsers = async () => {
-  const response = await API.get('/admin/users');
+  const response = await API.get('/users');
+  return response.data;
+};
+
+export const deleteUser = async (userId) => {
+  const response = await API.delete(`/users/${userId}`);
+  return response.data;
+};
+
+export const setUserSuspension = async (userId, suspended) => {
+  const response = await API.patch(`/users/${userId}/suspension`, { suspended });
   return response.data;
 };
 

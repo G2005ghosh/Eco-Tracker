@@ -1,4 +1,20 @@
-# React + Vite
+# EcoTracker frontend
+
+## Browser tests
+
+Start the Flask API and Vite frontend, then install the Chromium test browser once:
+
+```powershell
+npx playwright install chromium
+```
+
+Run the responsive smoke test:
+
+```powershell
+npm run test:e2e
+```
+
+To enable the login, report-submission, and suspension tests, set these environment variables to dedicated non-production test accounts: `E2E_CITIZEN_EMAIL`, `E2E_CITIZEN_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, and `E2E_SUSPEND_EMAIL`.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

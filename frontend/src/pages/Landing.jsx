@@ -1,16 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import { issueService } from '../services/issueService';
 
 const Landing = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [impact, setImpact] = useState(null);
 
   // Live Dynamic Clock
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    issueService.getPublicImpact().then(setImpact).catch(() => setImpact(null));
   }, []);
 
   const handleAccess = () => {
@@ -62,30 +68,42 @@ const Landing = () => {
         {/* Live Metrics Overlay */}
         <div className="metrics-bar">
           <div className="metric-box">
-            <span className="metric-number">24/7</span>
-            <span className="metric-label">Monitoring Active</span>
+            <span className="metric-number">{impact?.totalReports ?? '—'}</span>
+            <span className="metric-label">Reports Logged</span>
           </div>
           <div className="metric-divider"></div>
           <div className="metric-box">
-            <span className="metric-number">98.4%</span>
+            <span className="metric-number">{impact ? `${impact.resolutionRate}%` : '—'}</span>
             <span className="metric-label">Resolution Rate</span>
           </div>
           <div className="metric-divider"></div>
           <div className="metric-box">
-            <span className="metric-number">&lt; 15m</span>
-            <span className="metric-label">Avg. Dispatch Time</span>
+            <span className="metric-number">{impact?.averageResolutionHours ?? '—'} h</span>
+            <span className="metric-label">Avg. Resolution Time</span>
           </div>
         </div>
       </section>
+
+      {impact && (
+        <section style={{ maxWidth: '1040px', margin: '28px auto', padding: '24px', background: '#fff', borderRadius: '16px', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)' }}>
+          <h2 style={{ margin: '0 0 16px', color: '#0f5132' }}>Community impact dashboard</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
+            <div><strong style={{ fontSize: '26px' }}>{impact.resolvedThisMonth}</strong><br />Resolved this month</div>
+            <div><strong style={{ fontSize: '26px' }}>{impact.averageResolutionHours ?? '—'}</strong><br />Average hours to resolve</div>
+            <div><strong>Category trends</strong><br />{Object.entries(impact.categoryTrends).map(([name, count]) => `${name}: ${count}`).join(' · ') || 'No reports yet'}</div>
+            <div><strong>Top hotspots</strong><br />{impact.hotspots.map((spot) => `${spot.area} (${spot.reports})`).join(' · ') || 'No reports yet'}</div>
+          </div>
+        </section>
+      )}
 
       {/* Ticker Banner */}
       <div className="ticker-banner">
         <div className="ticker-label">Live Dispatch Status</div>
         <div className="ticker-scroll-wrapper">
           <div className="ticker-scroll">
-            <span>Surampalem Precinct: Systems Operational</span>
-            <span>Andhra Pradesh Environmental Monitoring Active</span>
-            <span>Real-time Geographic Hazard Tracking Active</span>
+            {impact?.hotspots?.length
+              ? impact.hotspots.map((spot) => <span key={spot.area}>{spot.area}: {spot.reports} reports</span>)
+              : <span>No active hotspot data available yet.</span>}
           </div>
         </div>
       </div>

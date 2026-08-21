@@ -41,10 +41,58 @@ export const createIssue = async (issueData) => {
         },
         body: JSON.stringify(issueData)
     });
-    if (!response.ok) {
-        throw new Error('Failed to create issue');
+    const data = await response.json();
+    if (response.status === 409) {
+        const error = new Error(data.message);
+        error.duplicate = data.duplicate;
+        throw error;
     }
-    return await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || 'Failed to create issue');
+    }
+    return data;
+};
+
+export const getPublicImpact = async () => {
+    const response = await fetch(`${API_URL}/impact`);
+    if (!response.ok) throw new Error('Failed to load public impact data');
+    return response.json();
+};
+
+export const uploadImage = async (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const response = await fetch(`${API_URL}/upload-image`, {
+        method: 'POST',
+        headers: getAuthHeader(),
+        body: formData,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to upload image');
+    return data.imageUrl;
+};
+
+export const findDuplicates = async ({ title, category, lat, lng }) => {
+    const query = new URLSearchParams({ title, category, lat: String(lat), lng: String(lng) });
+    const response = await fetch(`${API_URL}/duplicates?${query}`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to check for similar reports');
+    return response.json();
+};
+
+export const followIssue = async (issueId) => {
+    const response = await fetch(`${API_URL}/${issueId}/follow`, {
+        method: 'POST',
+        headers: getAuthHeader(),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to follow report');
+    return data;
+};
+
+export const getNotifications = async () => {
+    const response = await fetch(`${API_URL}/notifications`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to load report updates');
+    return response.json();
 };
 
 // 4. Update an issue status or admin note (Admin function)
@@ -60,19 +108,58 @@ export const updateIssueStatus = async (issueId, updateData) => {
         body: JSON.stringify(payload)
     });
 
+
     if (!response.ok) {
         throw new Error('Failed to update issue status');
     }
     return await response.json();
 };
 
+export const upvoteIssue = async (issueId) => {
+    const response = await fetch(`${API_URL}/${issueId}/upvote`, {
+        method: 'POST',
+        headers: getAuthHeader(),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to upvote');
+    return data;
+};
+
+export const addComment = async (issueId, text) => {
+    const response = await fetch(`${API_URL}/${issueId}/comments`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+        },
+        body: JSON.stringify({ text })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to add comment');
+    return data;
+};
+
+export const getUserStats = async () => {
+    const response = await fetch(`${API_URL}/user-stats`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to load user stats');
+    return response.json();
+};
+
 // Named Export Object
 export const issueService = {
     getAllIssues,
+    getPublicImpact,
+    uploadImage,
     getMyReports,
     getUserReports,
     createIssue,
-    updateIssueStatus
+    findDuplicates,
+    followIssue,
+    getNotifications,
+    updateIssueStatus,
+    upvoteIssue,
+    addComment,
+    getUserStats
 };
 
 // Default Export Object

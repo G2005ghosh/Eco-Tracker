@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import issueService from '../services/issueService';
+import BadgePanel from '../components/BadgePanel';
 
 const MyReports = () => {
     const [reports, setReports] = useState([]);
+    const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState('All');
 
@@ -19,21 +21,15 @@ const MyReports = () => {
             setLoading(true);
             try {
                 let data = [];
+                const notificationData = await issueService.getNotifications();
+                setNotifications(Array.isArray(notificationData) ? notificationData : []);
 
                 if (isAdmin) {
                     // 1. If Admin/Super Admin, fetch ALL community reports
                     data = await issueService.getAllIssues();
                 } else {
-                    // 2. Otherwise try fetching user's own reports
+                    // Citizens only see reports they created.
                     data = await issueService.getUserReports();
-                    
-                    // Fallback: If user's reports are empty, fetch all issues so page isn't blank
-                    if (!data || (Array.isArray(data) && data.length === 0)) {
-                        const allData = await issueService.getAllIssues();
-                        if (Array.isArray(allData) && allData.length > 0) {
-                            data = allData;
-                        }
-                    }
                 }
 
                 // Standardize array parsing
@@ -46,13 +42,8 @@ const MyReports = () => {
                 }
 
             } catch (error) {
-                console.error("Failed to load reports, trying fallback...", error);
-                try {
-                    const fallbackData = await issueService.getAllIssues();
-                    setReports(Array.isArray(fallbackData) ? fallbackData : []);
-                } catch (fallbackError) {
-                    console.error("Fallback failed:", fallbackError);
-                }
+                console.error("Failed to load reports:", error);
+                setReports([]);
             } finally {
                 setLoading(false);
             }
@@ -100,6 +91,9 @@ const MyReports = () => {
                 </div>
             </div>
 
+            {/* Gamification / Badge Panel */}
+            <BadgePanel />
+
             {/* Stats Cards */}
             <div className="citizen-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px', marginBottom: '24px' }}>
                 <div style={{ background: '#fff', border: '1px solid #eaeaea', borderRadius: '12px', padding: '20px' }}>
@@ -138,6 +132,21 @@ const MyReports = () => {
                 ))}
             </div>
 
+            {notifications.length > 0 && (
+                <section style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+                    <h2 style={{ margin: '0 0 10px', fontSize: '17px', color: '#1e3a8a' }}>🔔 Followed report updates</h2>
+                    {notifications.slice(0, 5).map((report) => {
+                        const latestUpdate = report.statusHistory?.[report.statusHistory.length - 1];
+                        return (
+                            <p key={report._id || report.id} style={{ margin: '8px 0', color: '#334155', fontSize: '14px' }}>
+                                <strong>{report.title}</strong>: {latestUpdate?.message || `Status is ${report.status}`}
+                                {' '}<span style={{ color: '#2563eb' }}>({report.status})</span>
+                            </p>
+                        );
+                    })}
+                </section>
+            )}
+
             {/* Reports List */}
             <div className="reports-list-panel" style={{ background: '#fff', border: '1px solid #eaeaea', borderRadius: '12px', padding: '24px', minHeight: '200px' }}>
                 {loading ? (
@@ -156,6 +165,11 @@ const MyReports = () => {
                                     <span style={{ fontSize: '14px', color: '#999', marginTop: '6px', display: 'block' }}>
                                         Category: {report.category || 'Waste'} | Reported by: {report.reportedBy || report.userEmail || 'User'}
                                     </span>
+                                    {report.statusHistory?.length > 0 && (
+                                        <span style={{ fontSize: '13px', color: '#4b5563', marginTop: '6px', display: 'block' }}>
+                                            Latest update: {report.statusHistory[report.statusHistory.length - 1].message}
+                                        </span>
+                                    )}
                                 </div>
                                 <div>
                                     <span style={{

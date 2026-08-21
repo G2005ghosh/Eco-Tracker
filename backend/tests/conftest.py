@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 
+import pymongo
 import pytest
 from bson import ObjectId
 
@@ -23,7 +24,17 @@ class FakeCollection:
 
     @staticmethod
     def _matches(document, query):
-        return all(str(document.get(key)) == str(value) for key, value in query.items())
+        for key, value in query.items():
+            actual = document.get(key)
+            if isinstance(value, dict) and '$ne' in value:
+                if str(actual) == str(value['$ne']):
+                    return False
+            elif isinstance(actual, list):
+                if not any(str(item) == str(value) for item in actual):
+                    return False
+            elif str(actual) != str(value):
+                return False
+        return True
 
     def find_one(self, query, projection=None):
         document = next((doc for doc in self.documents if self._matches(doc, query)), None)
@@ -57,7 +68,20 @@ class FakeCollection:
         if document is None:
             return FakeResult()
         document.update(update.get('$set', {}))
+        for key, value in update.get('$addToSet', {}).items():
+            document.setdefault(key, [])
+            if value not in document[key]:
+                document[key].append(value)
+        for key, value in update.get('$push', {}).items():
+            document.setdefault(key, []).append(value)
         return FakeResult(matched_count=1)
+
+    def find_one_and_update(self, query, update, return_document=None):
+        document = next((doc for doc in self.documents if self._matches(doc, query)), None)
+        if document is None:
+            return None
+        self.update_one(query, update)
+        return dict(document)
 
     def delete_one(self, query):
         for index, document in enumerate(self.documents):
@@ -73,8 +97,29 @@ class FakeDB:
         self.issues = FakeCollection()
 
 
+class FakeMongoClient:
+    """Prevents tests from attempting a real database connection during import."""
+
+    class Admin:
+        @staticmethod
+        def command(_command):
+            return {'ok': 1}
+
+    admin = Admin()
+
+    def __init__(self, *_args, **_kwargs):
+        pass
+
+    def __getitem__(self, _name):
+        return FakeDB()
+
+
 @pytest.fixture()
-def client():
+def client(monkeypatch):
+    backend_root = Path(__file__).parents[1]
+    monkeypatch.syspath_prepend(str(backend_root))
+    monkeypatch.setattr(pymongo, 'MongoClient', FakeMongoClient)
+    monkeypatch.setenv('JWT_SECRET_KEY', 'test-secret-for-automated-tests-only')
     module_path = Path(__file__).parents[1] / 'app.py'
     spec = importlib.util.spec_from_file_location('ecotracker_entrypoint', module_path)
     module = importlib.util.module_from_spec(spec)
@@ -85,7 +130,9 @@ def client():
     module.app.config['SECRET_KEY'] = 'test-secret'
     module.app.config['JWT_SECRET_KEY'] = 'test-secret'
     module.app.config.pop('DB_ERROR', None)
-    module.limiter.requests.clear()
+    from app.extensions import limiter
+    with module.app.app_context():
+        limiter.reset()
 
     with module.app.test_client() as test_client:
         yield test_client, database
