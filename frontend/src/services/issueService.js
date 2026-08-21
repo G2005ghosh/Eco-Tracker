@@ -164,3 +164,9 @@ export const issueService = {
 
 // Default Export Object
 export default issueService;
+
+export const getLeaderboard = async () => {
+    const res = await api.get('/issues/leaderboard');
+    return res.data;
+};
+

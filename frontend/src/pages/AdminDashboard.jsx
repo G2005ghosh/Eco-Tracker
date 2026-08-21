@@ -39,6 +39,32 @@ const AdminDashboard = () => {
   const [severityFilter, setSeverityFilter] = useState('All');
   const [previewImage,   setPreviewImage]   = useState(null);
 
+  const exportToCSV = () => {
+    if (!filteredIssues || filteredIssues.length === 0) return alert('No issues to export');
+    
+    const headers = ['ID', 'Title', 'Category', 'Severity', 'Status', 'Date', 'Reported By', 'Area'];
+    const rows = filteredIssues.map(i => [
+      i._id || i.id || '',
+      `"${(i.title || '').replace(/"/g, '""')}"`,
+      i.category || 'Other',
+      i.severity || 'Medium',
+      i.status || 'Pending',
+      i.createdAt ? i.createdAt.split('T')[0] : 'Unknown',
+      `"${(i.reportedBy || 'Citizen').replace(/"/g, '""')}"`,
+      `"${(i.area || '').replace(/"/g, '""')}"`
+    ]);
+    
+    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `EcoTracker_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   useEffect(() => { loadData(); }, []);
 
   const loadData = async () => {
@@ -293,6 +319,9 @@ const AdminDashboard = () => {
                 <div style={{fontSize:'13px',color:'#64748b',marginTop:'3px'}}>Filter, review, and update issue statuses</div>
               </div>
               <div style={{display:'flex',gap:'10px',flexWrap:'wrap'}}>
+                <button onClick={exportToCSV} style={{padding:'8px 12px', background:'#0284c7', color:'#fff', border:'none', borderRadius:'9px', fontWeight:'700', cursor:'pointer', fontSize:'13px', display:'flex', alignItems:'center', gap:'6px'}}>
+                  <span>📥</span> Export CSV
+                </button>
                 <div style={{display:'flex',alignItems:'center',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:'9px',padding:'8px 13px',gap:'7px'}}>
                   <span>🔍</span>
                   <input type="text" placeholder="Search ID, title, reporter…" value={searchQuery}

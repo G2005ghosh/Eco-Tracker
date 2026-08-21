@@ -15,6 +15,7 @@ import MyReports from './pages/MyReports';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
+import Leaderboard from './pages/Leaderboard';
 import NotFound from './pages/NotFound';
 
 import './App.css';
@@ -50,6 +51,16 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <MyReports />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* Public Leaderboard */}
+              <Route
+                path="/leaderboard"
+                element={
+                  <ProtectedRoute>
+                    <Leaderboard />
                   </ProtectedRoute>
                 }
               />

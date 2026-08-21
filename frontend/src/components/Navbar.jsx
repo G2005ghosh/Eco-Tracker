@@ -80,6 +80,11 @@ const Navbar = () => {
               📋 My Reports
             </Link>
 
+            {/* 🏆 Community Leaderboard */}
+            <Link to="/leaderboard" onClick={() => setMenuOpen(false)}>
+              🏆 Leaderboard
+            </Link>
+
             {/* Admin Dashboard Link (Only visible if user is an admin) */}
             {(user.role === 'admin' || user.isAdmin) && (
               <Link to="/admin" onClick={() => setMenuOpen(false)}>

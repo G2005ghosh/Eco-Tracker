@@ -420,3 +420,39 @@ def get_user_stats(current_user):
         'upvotesReceived': total_upvotes_received,
         'commentsMade': total_comments_made
     }), 200
+
+@issue_bp.route('/leaderboard', methods=['GET'])
+def get_leaderboard():
+    db = current_app.db
+    users = list(db.users.find({}, {'password': 0}))
+    leaderboard = []
+    
+    for u in users:
+        uid = str(u['_id'])
+        uname = u.get('name', 'Citizen')
+        
+        user_issues = list(db.issues.find({'userId': u['_id']}))
+        reports_count = len(user_issues)
+        
+        upvotes_received = 0
+        comments_received = 0
+        
+        for issue in user_issues:
+            upvotes_received += len(issue.get('upvotes', []))
+            comments_received += len(issue.get('comments', []))
+            
+        score = (reports_count * 10) + (upvotes_received * 2) + (comments_received * 5)
+        
+        if score > 0 or reports_count > 0:
+            leaderboard.append({
+                'id': uid,
+                'name': uname,
+                'reports': reports_count,
+                'upvotes': upvotes_received,
+                'comments': comments_received,
+                'score': score
+            })
+            
+    leaderboard.sort(key=lambda x: x['score'], reverse=True)
+    return jsonify(leaderboard[:50]), 200
+
