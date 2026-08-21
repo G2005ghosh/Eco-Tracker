@@ -100,11 +100,10 @@ const AdminDashboard = () => {
     .slice(0,5);
 
   const statusChartData = [
-    {label:'Pending',     value:pending },
-    {label:'In Progress', value:inProg  },
-    {label:'Resolved',    value:resolved},
-  ];
-  const PIE_COLORS = ['#f59e0b','#06b6d4','#10b981'];
+    {label:'Pending',     value:pending, color:'#f59e0b' },
+    {label:'In Progress', value:inProg,  color:'#06b6d4' },
+    {label:'Resolved',    value:resolved, color:'#10b981' },
+  ].filter(d => d.value > 0);
 
   const catChartData = Object.entries(
     issues.reduce((acc,i)=>{const c=i.category||'Other'; acc[c]=(acc[c]||0)+1; return acc;},{})
@@ -131,7 +130,7 @@ const AdminDashboard = () => {
     <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'#f0f4f8'}}>
       <div style={{textAlign:'center'}}>
         <div style={{fontSize:'3rem',marginBottom:'12px'}}>⚙️</div>
-        <p style={{color:'#6366f1',fontWeight:'700',fontSize:'1.1rem'}}>Loading Command Center…</p>
+        <p style={{color:'#0284c7',fontWeight:'700',fontSize:'1.1rem'}}>Loading Command Center…</p>
       </div>
     </div>
   );
@@ -143,13 +142,13 @@ const AdminDashboard = () => {
       {/* ── SIDEBAR ────────────────────────────────────────── */}
       <aside style={{
         width:'220px', flexShrink:0,
-        background:'linear-gradient(180deg,#1e293b 0%,#0f172a 100%)',
+        background:'#ffffff', borderRight: '1px solid #e0f2fe',
         display:'flex', flexDirection:'column',
         position:'sticky', top:0, height:'100vh', overflowY:'auto',
       }}>
         {/* Logo */}
-        <div style={{padding:'26px 20px 22px', borderBottom:'1px solid rgba(255,255,255,0.07)'}}>
-          <div style={{fontSize:'20px', fontWeight:'800', color:'#fff', letterSpacing:'-0.5px'}}>
+        <div style={{padding:'26px 20px 22px', borderBottom:'1px solid #e0f2fe'}}>
+          <div style={{fontSize:'20px', fontWeight:'800', color:'#0369a1', letterSpacing:'-0.5px'}}>
             🌱 EcoTracker
           </div>
           <div style={{fontSize:'10px',color:'#64748b',marginTop:'4px',textTransform:'uppercase',letterSpacing:'1.2px'}}>
@@ -170,9 +169,9 @@ const AdminDashboard = () => {
                   width:'100%', padding:'11px 14px', borderRadius:'10px',
                   border:'none', cursor:'pointer', textAlign:'left',
                   marginBottom:'3px', fontSize:'13.5px', fontWeight: active?'700':'500',
-                  background: active?'rgba(99,102,241,0.2)':'transparent',
-                  color: active?'#a5b4fc':'#94a3b8',
-                  borderLeft: active?'3px solid #6366f1':'3px solid transparent',
+                  background: active?'#e0f2fe':'transparent',
+                  color: active?'#0369a1':'#475569',
+                  borderLeft: active?'3px solid #0284c7':'3px solid transparent',
                   transition:'all 0.15s',
                 }}
               >
@@ -184,10 +183,10 @@ const AdminDashboard = () => {
         </nav>
 
         {/* Admin tag */}
-        <div style={{padding:'16px 20px', borderTop:'1px solid rgba(255,255,255,0.07)'}}>
+        <div style={{padding:'16px 20px', borderTop:'1px solid #e0f2fe', background: '#f8fafc'}}>
           <div style={{fontSize:'11px', color:'#64748b'}}>Logged in as</div>
-          <div style={{fontWeight:'700', color:'#e2e8f0', marginTop:'2px', fontSize:'14px'}}>{user?.name||'Administrator'}</div>
-          <div style={{fontSize:'11px', color:'#6366f1', marginTop:'3px'}}>🛡️ Super Admin</div>
+          <div style={{fontWeight:'700', color:'#0f172a', marginTop:'2px', fontSize:'14px'}}>{user?.name||'Administrator'}</div>
+          <div style={{fontSize:'11px', color:'#0284c7', marginTop:'3px'}}>🛡️ Super Admin</div>
         </div>
       </aside>
 
@@ -195,7 +194,7 @@ const AdminDashboard = () => {
       <main style={{flex:1, padding:'30px 36px', overflowY:'auto', minWidth:0}}>
 
         {/* Banner */}
-        <div style={{...card, background:'linear-gradient(135deg,#6366f1 0%,#a855f7 50%,#ec4899 100%)', color:'#fff', marginBottom:'26px', display:'flex', justifyContent:'space-between', alignItems:'center', padding:'28px 36px'}}>
+        <div style={{...card, background:'linear-gradient(135deg,#0284c7 0%,#0ea5e9 50%,#38bdf8 100%)', color:'#fff', marginBottom:'26px', display:'flex', justifyContent:'space-between', alignItems:'center', padding:'28px 36px'}}>
           <div>
             <span style={{background:'rgba(255,255,255,0.18)', padding:'4px 14px', borderRadius:'20px', fontSize:'11px', fontWeight:'700', textTransform:'uppercase', letterSpacing:'1px'}}>
               🛡️ Executive Console
@@ -243,7 +242,7 @@ const AdminDashboard = () => {
                 <div style={{fontWeight:'700', color:'#1e293b', marginBottom:'18px', fontSize:'15px'}}>Active Workload Queue</div>
                 <div style={{display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:'10px'}}>
                   {[
-                    {label:'Total',       val:total,   color:'#6366f1'},
+                    {label:'Total',       val:total,   color:'#0284c7'},
                     {label:'Pending',     val:pending,  color:'#f59e0b'},
                     {label:'In Progress', val:inProg,   color:'#06b6d4'},
                     {label:'Resolved',    val:resolved, color:'#10b981'},
@@ -268,7 +267,7 @@ const AdminDashboard = () => {
                   const dots = {Critical:'#dc2626',High:'#ea580c',Medium:'#d97706',Low:'#16a34a'};
                   return (
                     <div key={issue._id||issue.id} style={{display:'flex', alignItems:'flex-start', gap:'10px', marginBottom:'12px'}}>
-                      <span style={{width:8,height:8,borderRadius:'50%',background:dots[issue.severity]||'#6366f1',marginTop:'5px',flexShrink:0}} />
+                      <span style={{width:8,height:8,borderRadius:'50%',background:dots[issue.severity]||'#0284c7',marginTop:'5px',flexShrink:0}} />
                       <div>
                         <div style={{fontSize:'13px',fontWeight:'600',color:'#1e293b'}}>{issue.title}</div>
                         <div style={{fontSize:'11px',color:'#94a3b8',marginTop:'2px'}}>
@@ -439,14 +438,14 @@ const AdminDashboard = () => {
             {/* Pie chart */}
             <div style={card}>
               <div style={{fontWeight:'800',fontSize:'16px',color:'#1e293b',marginBottom:'4px'}}>📊 Report Status Overview</div>
-              <div style={{fontSize:'13px',color:'#6366f1',marginBottom:'18px'}}>Live distribution of current incident workload — {total} total reports.</div>
+              <div style={{fontSize:'13px',color:'#0284c7',marginBottom:'18px'}}>Live distribution of current incident workload — {total} total reports.</div>
               {total > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
                     <Pie data={statusChartData} dataKey="value" nameKey="label" cx="50%" cy="50%"
                       outerRadius={105} innerRadius={55} paddingAngle={3}
                       label={({label,value})=>`${label}: ${value}`}>
-                      {statusChartData.map((_,i)=><Cell key={i} fill={PIE_COLORS[i]} />)}
+                      {statusChartData.map((entry,i)=><Cell key={`cell-${i}`} fill={entry.color} />)}
                     </Pie>
                     <Tooltip /><Legend />
                   </PieChart>
@@ -457,7 +456,7 @@ const AdminDashboard = () => {
             {/* Bar chart */}
             <div style={card}>
               <div style={{fontWeight:'800',fontSize:'16px',color:'#1e293b',marginBottom:'4px'}}>📈 Issue Category Trends</div>
-              <div style={{fontSize:'13px',color:'#6366f1',marginBottom:'18px'}}>Categories with the highest number of reports.</div>
+              <div style={{fontSize:'13px',color:'#0284c7',marginBottom:'18px'}}>Categories with the highest number of reports.</div>
               {catChartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={catChartData.map(([name,count])=>({name,count}))} layout="vertical" margin={{left:10}}>
@@ -465,7 +464,7 @@ const AdminDashboard = () => {
                     <XAxis type="number" allowDecimals={false} />
                     <YAxis dataKey="name" type="category" width={110} tick={{fontSize:12}} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#6366f1" radius={[0,7,7,0]} barSize={22} />
+                    <Bar dataKey="count" fill="#0284c7" radius={[0,7,7,0]} barSize={22} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : <p style={{textAlign:'center',color:'#94a3b8',padding:'50px 0'}}>No data yet.</p>}
@@ -476,7 +475,7 @@ const AdminDashboard = () => {
               <div style={{fontWeight:'800',fontSize:'16px',color:'#1e293b',marginBottom:'16px'}}>📋 Summary Statistics</div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'16px'}}>
                 {[
-                  {label:'Total Issues',     value:total,      color:'#6366f1', icon:'📊'},
+                  {label:'Total Issues',     value:total,      color:'#0284c7', icon:'📊'},
                   {label:'Pending Triage',   value:pending,    color:'#f59e0b', icon:'⚠️'},
                   {label:'In Progress',      value:inProg,     color:'#06b6d4', icon:'⚙️'},
                   {label:'Resolution Rate',  value:`${resRate}%`, color:'#10b981', icon:'✅'},
