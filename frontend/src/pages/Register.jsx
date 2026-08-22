@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import AnimatedBlobs from '../components/AnimatedBlobs';
+import ParticleBlobs from '../components/ParticleBlobs';
 
 const navy    = '#1e3a8a';
 const emerald = '#059669';
@@ -91,7 +91,7 @@ const Register = () => {
       background: `linear-gradient(145deg, #eff6ff 0%, #f0fdf4 60%, #f8fafc 100%)`,
       fontFamily: 'system-ui, -apple-system, sans-serif', position: 'relative',
     }}>
-      <AnimatedBlobs variant="emerald" />
+      <ParticleBlobs color="#059669" count={45} />
       <DotGrid />
 
       {/* ── Left Panel ── */}

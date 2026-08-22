@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import AnimatedBlobs from '../components/AnimatedBlobs';
+import ParticleBlobs from '../components/ParticleBlobs';
 
 /* ── Shared Styles ─────────────────────────────────────────────── */
 const navy   = '#1e3a8a';
@@ -61,7 +61,7 @@ const Login = () => {
       background: `linear-gradient(145deg, #eff6ff 0%, #f0fdf4 60%, #f8fafc 100%)`,
       fontFamily: 'system-ui, -apple-system, sans-serif', position: 'relative',
     }}>
-      <AnimatedBlobs variant="navy" />
+      <ParticleBlobs color="#1e3a8a" count={45} />
       <DotGrid />
 
       {/* ── Left Panel ── */}
