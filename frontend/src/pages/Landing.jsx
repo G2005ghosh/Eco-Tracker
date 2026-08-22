@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { issueService } from '../services/issueService';
+import ParticleBlobs from '../components/ParticleBlobs';
 
 /* ─── Animated Number Ticker ─────────────────────────────────────── */
 const NumberTicker = ({ target, suffix = '', duration = 2000 }) => {
@@ -154,6 +155,7 @@ const Landing = () => {
 
       {/* ── Hero Section ──────────────────────────────────── */}
       <section style={{ position: 'relative', background: `linear-gradient(160deg, #eff6ff 0%, #f0fdf4 50%, #f8fafc 100%)`, padding: '80px 24px 60px', textAlign: 'center', overflow: 'hidden' }}>
+        <ParticleBlobs color="#059669" count={30} contained />
         <DotGrid />
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{
