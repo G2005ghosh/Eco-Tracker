@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import ParticleBlobs from '../components/ParticleBlobs';
 
@@ -36,6 +36,7 @@ const Login = () => {
   const [loading, setLoading]       = useState(false);
   const [focusField, setFocusField] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const handleLogin = async (e) => {
@@ -44,10 +45,16 @@ const Login = () => {
     setLoading(true);
     try {
       const loggedInUser = await login(email, password);
-      if (loggedInUser.role === 'admin' || loggedInUser.role === 'superadmin' || loggedInUser.isAdmin) {
-        navigate('/admin');
+
+      // Check if there's a saved redirect path (e.g. user tried to access a page before logging in)
+      const savedPath = location.state?.from;
+
+      if (savedPath && savedPath !== '/login' && savedPath !== '/register') {
+        navigate(savedPath, { replace: true });
+      } else if (loggedInUser.role === 'admin' || loggedInUser.role === 'superadmin' || loggedInUser.isAdmin) {
+        navigate('/admin', { replace: true });
       } else {
-        navigate('/home');
+        navigate('/home', { replace: true });
       }
     } catch (err) {
       setError(err.message || 'Authentication failed. Please check your credentials.');

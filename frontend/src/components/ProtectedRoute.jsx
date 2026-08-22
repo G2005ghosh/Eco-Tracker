@@ -1,9 +1,10 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 
 const ProtectedRoute = ({ children, adminOnly = false }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   // 1. Wait for AuthContext to finish checking the session token
   if (loading) {
@@ -14,9 +15,9 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     );
   }
 
-  // 2. If not logged in, send to Login page
+  // 2. If not logged in, send to Login page but remember where user wanted to go
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   // 3. If admin required but user is citizen, send to Home map

@@ -1,27 +1,27 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 export const AuthContext = createContext();
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/auth`;
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  // Load existing session from localStorage on initial load
-  useEffect(() => {
+  // Read user from localStorage SYNCHRONOUSLY to avoid race conditions
+  // where ProtectedRoute renders before the async useEffect sets user
+  const [user, setUser] = useState(() => {
     const storedUser = localStorage.getItem('eco_tracker_user');
     if (storedUser) {
       try {
-        setUser(JSON.parse(storedUser));
+        return JSON.parse(storedUser);
       } catch (err) {
         console.error('Failed to parse stored user:', err);
         localStorage.removeItem('eco_tracker_user');
         localStorage.removeItem('token');
+        return null;
       }
     }
-    setLoading(false);
-  }, []);
+    return null;
+  });
+  const [loading] = useState(false); // No async loading needed since we read synchronously
 
   // --- REAL BACKEND LOGIN ---
   const login = async (email, password) => {
