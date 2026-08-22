@@ -326,7 +326,7 @@ const Landing = () => {
             Join thousands of citizens already making a difference.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={handleAccess} style={{
+            <button onClick={() => navigate(user ? '/home' : '/register')} style={{
               background: '#fff', color: navy, border: 'none',
               padding: '16px 40px', borderRadius: '12px', fontWeight: '900',
               fontSize: '16px', cursor: 'pointer', transition: 'transform 0.2s',

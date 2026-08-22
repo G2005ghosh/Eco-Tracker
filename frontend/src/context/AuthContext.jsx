@@ -8,16 +8,16 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Load existing session from sessionStorage on initial load
+  // Load existing session from localStorage on initial load
   useEffect(() => {
-    const storedUser = sessionStorage.getItem('eco_tracker_user');
+    const storedUser = localStorage.getItem('eco_tracker_user');
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser));
       } catch (err) {
         console.error('Failed to parse stored user:', err);
-        sessionStorage.removeItem('eco_tracker_user');
-        sessionStorage.removeItem('token');
+        localStorage.removeItem('eco_tracker_user');
+        localStorage.removeItem('token');
       }
     }
     setLoading(false);
@@ -38,8 +38,8 @@ export const AuthProvider = ({ children }) => {
         throw new Error(data.error || data.message || 'Login failed');
       }
 
-      sessionStorage.setItem('token', data.token);
-      sessionStorage.setItem('eco_tracker_user', JSON.stringify(data.user));
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('eco_tracker_user', JSON.stringify(data.user));
       setUser(data.user);
 
       return data.user;
@@ -76,8 +76,8 @@ export const AuthProvider = ({ children }) => {
   // --- LOGOUT ---
   const logout = () => {
     setUser(null);
-    sessionStorage.removeItem('eco_tracker_user');
-    sessionStorage.removeItem('token');
+    localStorage.removeItem('eco_tracker_user');
+    localStorage.removeItem('token');
   };
 
   return (
