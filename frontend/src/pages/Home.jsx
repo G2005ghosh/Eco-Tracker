@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import toast from 'react-hot-toast';
@@ -428,28 +429,34 @@ const Home = () => {
             </Marker>
           )}
 
-          {filteredIssues.map((issue) => (
-            <Marker 
-              key={issue._id || issue.id} 
-              position={[issue.lat, issue.lng]}
-              icon={createCustomPinIcon(issue.severity)}
-              eventHandlers={{ click: () => setSelectedPin(issue) }}
-            >
-              <Popup>
-                <div className="map-popup-content">
-                  {issue.imageUrl && (
-                    <img src={issue.imageUrl} alt={issue.title} className="popup-image" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }} />
-                  )}
-                  <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
-                    {issue.status}
-                  </span>
-                  <h4 style={{ margin: '6px 0' }}>{issue.title}</h4>
-                  <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Severity:</strong> <span style={{ color: getSeverityColor(issue.severity), fontWeight: 'bold' }}>{issue.severity}</span></p>
-                  <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Category:</strong> {issue.category}</p>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          <MarkerClusterGroup
+            chunkedLoading
+            maxClusterRadius={50}
+            spiderfyOnMaxZoom={true}
+          >
+            {filteredIssues.map((issue) => (
+              <Marker 
+                key={issue._id || issue.id} 
+                position={[issue.lat, issue.lng]}
+                icon={createCustomPinIcon(issue.severity)}
+                eventHandlers={{ click: () => setSelectedPin(issue) }}
+              >
+                <Popup>
+                  <div className="map-popup-content">
+                    {issue.imageUrl && (
+                      <img src={issue.imageUrl} alt={issue.title} className="popup-image" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }} />
+                    )}
+                    <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
+                      {issue.status}
+                    </span>
+                    <h4 style={{ margin: '6px 0' }}>{issue.title}</h4>
+                    <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Severity:</strong> <span style={{ color: getSeverityColor(issue.severity), fontWeight: 'bold' }}>{issue.severity}</span></p>
+                    <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Category:</strong> {issue.category}</p>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+          </MarkerClusterGroup>
         </MapContainer>
       </main>
 
