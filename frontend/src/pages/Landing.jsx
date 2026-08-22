@@ -360,6 +360,21 @@ const Landing = () => {
       <style>{`
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+        @media (max-width: 768px) {
+          .landing-stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px !important; }
+          .landing-bento-grid { grid-template-columns: 1fr !important; }
+          .landing-timeline { padding: 0 !important; }
+          .landing-cta-btns { flex-direction: column !important; align-items: center !important; }
+          .landing-cta-btns a, .landing-cta-btns button { width: 100% !important; max-width: 320px !important; }
+          .landing-hero-btns { flex-direction: column !important; align-items: center !important; }
+          .landing-hero-btns a, .landing-hero-btns button { width: 100% !important; max-width: 320px !important; }
+        }
+
+        @media (max-width: 480px) {
+          .landing-stats-grid { grid-template-columns: 1fr 1fr !important; }
+          .landing-ticker { display: none; }
+        }
       `}</style>
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-const ParticleBlobs = ({ color = '#1e3a8a', count = 40 }) => {
+const ParticleBlobs = ({ color = '#1e3a8a', count = 40, contained = false }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -9,8 +9,13 @@ const ParticleBlobs = ({ color = '#1e3a8a', count = 40 }) => {
     const ctx = canvas.getContext('2d');
 
     const resize = () => {
-      canvas.width  = window.innerWidth;
-      canvas.height = window.innerHeight;
+      if (contained && canvas.parentElement) {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+      } else {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
     };
     resize();
     window.addEventListener('resize', resize);
@@ -29,8 +34,8 @@ const ParticleBlobs = ({ color = '#1e3a8a', count = 40 }) => {
       const c = colors[Math.floor(Math.random() * colors.length)];
       const { r, g, b } = hexToRgb(c);
       return {
-        x:       Math.random() * window.innerWidth,
-        y:       Math.random() * window.innerHeight,
+        x:       Math.random() * canvas.width,
+        y:       Math.random() * canvas.height,
         r:       Math.random() * 5 + 3,         // radius 3-8px
         speedX:  (Math.random() - 0.5) * 0.7,
         speedY:  (Math.random() - 0.5) * 0.7,
@@ -94,10 +99,11 @@ const ParticleBlobs = ({ color = '#1e3a8a', count = 40 }) => {
     <canvas
       ref={canvasRef}
       style={{
-        position: 'fixed',
+        position: contained ? 'absolute' : 'fixed',
         inset: 0,
         zIndex: 0,
         pointerEvents: 'none',
+        borderRadius: contained ? 'inherit' : 0,
       }}
     />
   );
