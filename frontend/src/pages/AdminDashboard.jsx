@@ -70,12 +70,19 @@ const AdminDashboard = () => {
   const loadData = async () => {
     setLoading(true); setError('');
     try {
-      const d = await issueService.getAllIssues();
-      setIssues(Array.isArray(d) ? d : []);
-      try { const u = await getAllUsers(); setUsers(Array.isArray(u) ? u : []); }
-      catch { setUsers([]); }
-    } catch { setError('Failed to connect to backend server.'); }
-    finally   { setLoading(false); }
+      // Fetch both issues and users at the same time concurrently
+      const [issuesData, usersData] = await Promise.all([
+        issueService.getAllIssues().catch(() => []),
+        getAllUsers().catch(() => [])
+      ]);
+      
+      setIssues(Array.isArray(issuesData) ? issuesData : []);
+      setUsers(Array.isArray(usersData) ? usersData : []);
+    } catch { 
+      setError('Failed to connect to backend server.'); 
+    } finally { 
+      setLoading(false); 
+    }
   };
 
   /* status update */
