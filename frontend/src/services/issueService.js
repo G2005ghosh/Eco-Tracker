@@ -166,7 +166,28 @@ export const issueService = {
 export default issueService;
 
 export const getLeaderboard = async () => {
-    const res = await api.get('/issues/leaderboard');
-    return res.data;
+    const response = await fetch(`${API_URL}/leaderboard`, {
+        headers: { ...getAuthHeader() }
+    });
+    if (!response.ok) {
+        throw new Error('Failed to fetch leaderboard');
+    }
+    return await response.json();
+};
+
+
+export const analyzeImage = async (imageUrl) => {
+    const response = await fetch(`${API_URL}/ai-analyze`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+        },
+        body: JSON.stringify({ imageUrl })
+    });
+    if (!response.ok) {
+        throw new Error('Failed to analyze image');
+    }
+    return await response.json();
 };
 

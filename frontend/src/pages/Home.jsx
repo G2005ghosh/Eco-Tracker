@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import toast from 'react-hot-toast';
 
-import { issueService } from '../services/issueService';
+import { issueService, analyzeImage } from '../services/issueService';
 import Spinner from '../components/Spinner';
 
 // Helper to determine pin color based on Severity
@@ -88,6 +88,7 @@ const Home = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [photoInputType, setPhotoInputType] = useState('file');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [newPin, setNewPin] = useState({
     title: '',
     category: 'Waste',
@@ -101,6 +102,43 @@ const Home = () => {
   useEffect(() => {
     fetchPins();
   }, []);
+
+  // Re-fetch all issues
+  const loadIssues = async () => {
+    try {
+      const data = await issueService.getAllIssues();
+      setIssues(data);
+    } catch (err) {
+      toast.error('Failed to load map pins');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAnalyzeImage = async () => {
+    if (!newPin.imageUrl) return;
+    setIsAnalyzing(true);
+    const toastId = toast.loading('🤖 AI is analyzing your image...');
+    try {
+      const result = await analyzeImage(newPin.imageUrl);
+      setNewPin(prev => ({ 
+        ...prev, 
+        category: result.category || prev.category, 
+        severity: result.severity || prev.severity 
+      }));
+      toast.success(
+        <div>
+          <b>AI Analysis Complete!</b>
+          <p style={{ margin: '4px 0 0' }}>{result.reason}</p>
+        </div>,
+        { id: toastId, duration: 6000 }
+      );
+    } catch (err) {
+      toast.error('AI analysis failed. Please categorize manually.', { id: toastId });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   const fetchPins = async () => {
     try {
@@ -465,15 +503,22 @@ const Home = () => {
                 )}
 
                 {newPin.imageUrl && (
-                  <div style={{ marginTop: '8px', position: 'relative', display: 'inline-block' }}>
-                    <img src={newPin.imageUrl} alt="Preview" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
-                    <button 
-                      type="button"
-                      onClick={() => setNewPin({ ...newPin, imageUrl: '' })}
-                      style={{ position: 'absolute', top: '-6px', right: '-6px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: '20px', height: '20px', cursor: 'pointer', fontSize: '11px' }}
-                    >
-                      ✕
-                    </button>
+                  <div style={{ marginTop: '12px' }}>
+                    <div style={{ position: 'relative', display: 'inline-block' }}>
+                      <img src={newPin.imageUrl} alt="Preview" style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
+                      <button 
+                        type="button"
+                        onClick={() => setNewPin({ ...newPin, imageUrl: '' })}
+                        style={{ position: 'absolute', top: '-6px', right: '-6px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: '20px', height: '20px', cursor: 'pointer', fontSize: '11px' }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <div style={{ marginTop: '8px' }}>
+                      <button type="button" onClick={handleAnalyzeImage} disabled={isAnalyzing} style={{ background: '#10b981', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        {isAnalyzing ? '⏳ Analyzing...' : '🤖 Auto-Categorize with AI'}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
