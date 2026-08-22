@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export const AuthContext = createContext();
 
@@ -40,7 +41,12 @@ export const AuthProvider = ({ children }) => {
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('eco_tracker_user', JSON.stringify(data.user));
-      setUser(data.user);
+
+      // flushSync forces React to commit this state update IMMEDIATELY
+      // so that when navigate() fires right after, ProtectedRoute already sees the user
+      flushSync(() => {
+        setUser(data.user);
+      });
 
       return data.user;
     } catch (err) {

@@ -45,11 +45,14 @@ const Login = () => {
     setLoading(true);
     try {
       const loggedInUser = await login(email, password);
+      
+      console.log('✅ LOGIN SUCCESSFUL:', loggedInUser);
+      console.log('User Role:', loggedInUser.role, '| isAdmin:', loggedInUser.isAdmin);
 
       // Check if there's a saved redirect path (e.g. user tried to access a page before logging in)
       const savedPath = location.state?.from;
 
-      if (savedPath && savedPath !== '/login' && savedPath !== '/register') {
+      if (savedPath && savedPath !== '/login' && savedPath !== '/register' && savedPath !== '/') {
         navigate(savedPath, { replace: true });
       } else if (loggedInUser.role === 'admin' || loggedInUser.role === 'superadmin' || loggedInUser.isAdmin) {
         navigate('/admin', { replace: true });
