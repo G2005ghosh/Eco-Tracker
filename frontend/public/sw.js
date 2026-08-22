@@ -34,17 +34,23 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Skip non-GET requests and API calls (always go to network)
-  if (request.method !== 'GET' || request.url.includes('/api/')) {
+  // Skip non-GET requests, API calls, and Chrome extensions
+  if (
+    request.method !== 'GET' || 
+    request.url.includes('/api/') || 
+    request.url.startsWith('chrome-extension') ||
+    request.url.includes('socket') ||
+    request.url.includes('ws://')
+  ) {
     return;
   }
 
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
-      // Return cache hit, but also fetch from network to update cache
       const fetchPromise = fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          // Check for valid response before caching
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(request, responseClone);
@@ -52,7 +58,10 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse);
+        .catch(() => {
+          // If network fails, return cached response. If no cache, return an offline placeholder or 503
+          return cachedResponse || new Response('Offline and not cached', { status: 503, statusText: 'Service Unavailable' });
+        });
 
       return cachedResponse || fetchPromise;
     })

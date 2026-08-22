@@ -1,20 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import issueService from '../services/issueService';
 import BadgePanel from '../components/BadgePanel';
+import { useAuth } from '../context/useAuth';
 
 const MyReports = () => {
+    const { user } = useAuth();
     const [reports, setReports] = useState([]);
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState('All');
 
-    // Pull user from sessionStorage
-    const storedUserRaw = sessionStorage.getItem('eco_tracker_user');
-    const currentUser = storedUserRaw ? JSON.parse(storedUserRaw) : {};
-    
     // Support nested user objects if present
-    const userRole = (currentUser?.role || currentUser?.user?.role || '').toLowerCase();
-    const isAdmin = userRole.includes('admin');
+    const userRole = (user?.role || '').toLowerCase();
+    const isAdmin = userRole.includes('admin') || user?.isAdmin;
 
     useEffect(() => {
         const fetchReports = async () => {
@@ -87,7 +85,7 @@ const MyReports = () => {
                 
                 <div className="user-card-sm" style={{ background: '#f8f9fa', border: '1px solid #e0e0e0', borderRadius: '8px', padding: '12px 16px', textAlign: 'right' }}>
                     <p style={{ fontSize: '11px', color: '#888', margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Reporter Profile</p>
-                    <p style={{ fontSize: '15px', fontWeight: 'bold', color: '#333', margin: '2px 0 0 0' }}>{currentUser.name || 'Super Admin'}</p>
+                    <p style={{ fontSize: '15px', fontWeight: 'bold', color: '#333', margin: '2px 0 0 0' }}>{user?.name || 'Super Admin'}</p>
                 </div>
             </div>
 

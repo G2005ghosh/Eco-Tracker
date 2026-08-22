@@ -474,7 +474,7 @@ const Home = () => {
               <input 
                 type="text" 
                 placeholder="e.g., Overflowing Trash Bin" 
-                value={newPin.title}
+                value={newPin.title || ''}
                 onChange={(e) => setNewPin({ ...newPin, title: e.target.value })}
                 required
               />
@@ -504,7 +504,7 @@ const Home = () => {
                   <input 
                     type="url" 
                     placeholder="https://example.com/photo.jpg" 
-                    value={newPin.imageUrl}
+                    value={newPin.imageUrl || ''}
                     onChange={(e) => setNewPin({ ...newPin, imageUrl: e.target.value })}
                   />
                 )}
