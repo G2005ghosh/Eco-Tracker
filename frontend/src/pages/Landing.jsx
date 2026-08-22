@@ -141,16 +141,16 @@ const Landing = () => {
     <div style={{ fontFamily: 'system-ui, -apple-system, sans-serif', background: lightBg, minHeight: '100vh' }}>
 
       {/* ── Official Top Banner ───────────────────────────── */}
-      <div style={{
-        background: navy, color: '#bfdbfe', fontSize: '12px',
+      <div className="landing-top-banner" style={{
+        background: navy, color: '#bfdbfe',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        padding: '6px 32px', letterSpacing: '0.4px',
+        padding: '10px 32px', letterSpacing: '0.4px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4ade80', display: 'inline-block', boxShadow: '0 0 6px #4ade80' }} />
-          <strong style={{ color: '#fff' }}>EcoTracker Gov Portal</strong>&nbsp;| All Systems Operational
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80', display: 'inline-block', boxShadow: '0 0 8px #4ade80' }} />
+          <strong style={{ color: '#fff' }}>EcoTracker Gov Portal</strong><span className="banner-separator">&nbsp;|&nbsp;</span><span className="banner-status">All Systems Operational</span>
         </div>
-        <div>SYSTEM TIME: {currentTime.toLocaleTimeString()} IST</div>
+        <div className="banner-time">SYSTEM TIME: {currentTime.toLocaleTimeString()} IST</div>
       </div>
 
       {/* ── Hero Section ──────────────────────────────────── */}
@@ -363,7 +363,12 @@ const Landing = () => {
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 
+        .landing-top-banner { font-size: 15px; }
+
         @media (max-width: 768px) {
+          .landing-top-banner { flex-direction: column; gap: 8px; font-size: 14px; padding: 12px 20px !important; text-align: center; }
+          .landing-top-banner > div { justify-content: center; width: 100%; }
+          
           .landing-stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px !important; }
           .landing-bento-grid { grid-template-columns: 1fr !important; }
           .landing-timeline { padding: 0 !important; }
@@ -374,6 +379,9 @@ const Landing = () => {
         }
 
         @media (max-width: 480px) {
+          .landing-top-banner { font-size: 13px; }
+          .banner-separator, .banner-status { display: none; }
+          
           .landing-stats-grid { grid-template-columns: 1fr 1fr !important; }
           .landing-ticker { display: none; }
         }
