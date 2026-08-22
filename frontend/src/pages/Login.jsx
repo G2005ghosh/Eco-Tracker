@@ -43,8 +43,12 @@ const Login = () => {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
-      navigate('/home');
+      const loggedInUser = await login(email, password);
+      if (loggedInUser.role === 'admin' || loggedInUser.role === 'superadmin' || loggedInUser.isAdmin) {
+        navigate('/admin');
+      } else {
+        navigate('/home');
+      }
     } catch (err) {
       setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {

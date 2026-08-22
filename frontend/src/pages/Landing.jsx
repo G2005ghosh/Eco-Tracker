@@ -110,7 +110,11 @@ const Landing = () => {
     issueService.getPublicImpact().then(setImpact).catch(() => setImpact(null));
   }, []);
 
-  const handleAccess = () => navigate(user ? '/home' : '/login');
+  const handleAccess = () => {
+    if (!user) return navigate('/login');
+    const isAdmin = user.role === 'admin' || user.role === 'superadmin' || user.isAdmin;
+    navigate(isAdmin ? '/admin' : '/home');
+  };
 
   // ── Color Palette ────────────────────────────────────────────────
   const navy   = '#1e3a8a';
@@ -326,7 +330,11 @@ const Landing = () => {
             Join thousands of citizens already making a difference.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={() => navigate(user ? '/home' : '/register')} style={{
+            <button onClick={() => {
+              if (!user) return navigate('/register');
+              const isAdmin = user.role === 'admin' || user.role === 'superadmin' || user.isAdmin;
+              navigate(isAdmin ? '/admin' : '/home');
+            }} style={{
               background: '#fff', color: navy, border: 'none',
               padding: '16px 40px', borderRadius: '12px', fontWeight: '900',
               fontSize: '16px', cursor: 'pointer', transition: 'transform 0.2s',
@@ -334,7 +342,7 @@ const Landing = () => {
               onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
               onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
             >
-              {user ? '🗺️ Open Map Portal' : '📋 Register as Citizen'}
+              {user ? (user.role === 'admin' || user.isAdmin ? '🛠️ Open Admin Portal' : '🗺️ Open Map Portal') : '📋 Register as Citizen'}
             </button>
             <Link to="/leaderboard" style={{
               background: 'transparent', color: '#fff',
