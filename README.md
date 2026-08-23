@@ -86,6 +86,50 @@ The Flask backend will automatically route image analysis requests to your local
 
 ---
 
+## ☁️ Deployment (Render.com)
+
+EcoTracker is 100% configured to be deployed on [Render](https://render.com) for both the Frontend and Backend. Render handles monorepos seamlessly, allowing you to deploy both services from the exact same GitHub repository.
+
+### Step 1: Deploy the Backend (Web Service)
+1. In your Render Dashboard, click **New +** > **Web Service**.
+2. Connect your GitHub repository.
+3. Configure the service:
+   * **Name:** `ecotracker-api` (or similar)
+   * **Root Directory:** `backend`
+   * **Environment:** `Python`
+   * **Build Command:** `pip install -r requirements.txt`
+   * **Start Command:** `gunicorn -w 2 -b 0.0.0.0:$PORT app:app`
+4. Add these **Environment Variables**:
+   * `MONGODB_URI` = `your_atlas_connection_string`
+   * `JWT_SECRET_KEY` = `generate_a_long_random_string`
+   * `CLIENT_ORIGIN` = *(Leave blank for now, you will update this in Step 3)*
+5. Click **Create Web Service**. Wait for it to deploy and copy the backend URL (e.g., `https://ecotracker-api.onrender.com`).
+
+### Step 2: Deploy the Frontend (Static Site)
+1. In your Render Dashboard, click **New +** > **Static Site**.
+2. Connect the same GitHub repository.
+3. Configure the service:
+   * **Name:** `ecotracker-web` (or similar)
+   * **Root Directory:** `frontend`
+   * **Build Command:** `npm install && npm run build`
+   * **Publish Directory:** `dist`
+4. Add this **Environment Variable**:
+   * `VITE_API_URL` = `https://ecotracker-api.onrender.com/api` *(Use the URL from Step 1 + /api)*
+5. **Important for React Router:** Go to the "Redirects/Rewrites" tab of your Static Site settings in Render and add a rule:
+   * Source: `/*`
+   * Destination: `/index.html`
+   * Action: `Rewrite`
+6. Click **Create Static Site**. Wait for it to deploy and copy the frontend URL (e.g., `https://ecotracker-web.onrender.com`).
+
+### Step 3: Link Them Together (CORS)
+1. Go back to your **Backend Web Service** settings in Render.
+2. Under Environment Variables, update `CLIENT_ORIGIN` to your exact Frontend URL (e.g., `https://ecotracker-web.onrender.com`).
+3. Render will automatically redeploy the backend with the correct CORS permissions. You're done!
+
+> **Note on AI Features in Production:** The AI Auto-Categorization feature relies on a local GPU running Ollama. On Render's free tier, this is disabled gracefully. Users will see a polite message that the AI feature is offline in production, but all manual reporting features will continue to work perfectly.
+
+---
+
 ## 🔒 Authentication Flow
 The application uses JSON Web Tokens (JWT) for authentication. 
 Tokens are securely stored in the browser's `localStorage`, allowing users to maintain their session across multiple tabs and page refreshes. Role-based access control (RBAC) ensures that only users with the `admin` role can access the `/admin` portal and admin API routes.
