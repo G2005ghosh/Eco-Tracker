@@ -55,7 +55,7 @@ PORT=5000
 
 Start the Flask server:
 ```powershell
-.\venv\Scripts\python.exe app.py
+.\venv\Scripts\python.exe run.py
 ```
 
 ### 3. Frontend Setup
@@ -98,7 +98,7 @@ EcoTracker is 100% configured to be deployed on [Render](https://render.com) for
    * **Root Directory:** `backend`
    * **Environment:** `Python`
    * **Build Command:** `pip install -r requirements.txt`
-   * **Start Command:** `gunicorn -w 2 -b 0.0.0.0:$PORT app:app`
+   * **Start Command:** `gunicorn -w 2 -b 0.0.0.0:$PORT run:app`
 4. Add these **Environment Variables**:
    * `MONGODB_URI` = `your_atlas_connection_string`
    * `JWT_SECRET_KEY` = `generate_a_long_random_string`

@@ -3,7 +3,7 @@ services:
     name: eco-tracker-api
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT run:app
     envVars:
       - key: MONGODB_URI
         sync: false
