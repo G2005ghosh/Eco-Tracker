@@ -495,6 +495,10 @@ def ai_analyze_image(current_user):
         try:
             with urllib.request.urlopen(ollama_req, timeout=60) as resp:
                 ollama_resp = _json.loads(resp.read().decode('utf-8'))
+        except urllib.error.URLError as e:
+            if isinstance(e.reason, ConnectionRefusedError):
+                return jsonify({'error': 'AI analysis is currently disabled in the production environment.'}), 503
+            raise e
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return jsonify({'error': 'The LLaVA AI model is currently being downloaded in the background. Please wait a few minutes and try again.'}), 503
