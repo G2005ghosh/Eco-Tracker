@@ -113,8 +113,9 @@ EcoTracker is 100% configured to be deployed on [Render](https://render.com) for
    * **Root Directory:** `frontend`
    * **Build Command:** `npm install --legacy-peer-deps && npm run build`
    * **Publish Directory:** `dist`
-4. Add this **Environment Variable**:
+4. Add these **Environment Variables**:
    * `VITE_API_URL` = `https://ecotracker-api.onrender.com/api` *(Use the URL from Step 1 + /api)*
+   * `NPM_CONFIG_LEGACY_PEER_DEPS` = `true` *(Critical to fix Leaflet map dependency conflicts during Render's auto-install)*
 5. **Important for React Router:** Go to the "Redirects/Rewrites" tab of your Static Site settings in Render and add a rule:
    * Source: `/*`
    * Destination: `/index.html`
