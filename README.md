@@ -111,7 +111,7 @@ EcoTracker is 100% configured to be deployed on [Render](https://render.com) for
 3. Configure the service:
    * **Name:** `ecotracker-web` (or similar)
    * **Root Directory:** `frontend`
-   * **Build Command:** `npm install && npm run build`
+   * **Build Command:** `npm install --legacy-peer-deps && npm run build`
    * **Publish Directory:** `dist`
 4. Add this **Environment Variable**:
    * `VITE_API_URL` = `https://ecotracker-api.onrender.com/api` *(Use the URL from Step 1 + /api)*
