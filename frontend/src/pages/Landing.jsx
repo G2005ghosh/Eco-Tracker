@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { issueService } from '../services/issueService';
-import ParticleBlobs from '../components/ParticleBlobs';
 
 /* ─── Animated Number Ticker ─────────────────────────────────────── */
 const NumberTicker = ({ target, suffix = '', duration = 2000 }) => {
@@ -65,34 +64,25 @@ const CommandBar = ({ onAction }) => {
   return (
     <div onClick={onAction} style={{
       display: 'flex', alignItems: 'center', gap: '12px',
-      background: '#fff', border: '2px solid #cbd5e1',
-      borderRadius: '14px', padding: '16px 20px', cursor: 'text',
-      boxShadow: '0 4px 24px rgba(30,58,138,0.10)', maxWidth: '560px',
-      margin: '0 auto', transition: 'border-color 0.2s',
+      background: '#fff', border: '1px solid #cbd5e1',
+      borderRadius: '8px', padding: '16px 20px', cursor: 'text',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.05)', maxWidth: '560px',
+      transition: 'border-color 0.2s', width: '100%'
     }}
       onMouseEnter={e => e.currentTarget.style.borderColor = '#1e3a8a'}
       onMouseLeave={e => e.currentTarget.style.borderColor = '#cbd5e1'}
     >
       <span style={{ fontSize: '20px' }}>🔍</span>
-      <span style={{ color: '#64748b', fontSize: '15px', flex: 1, textAlign: 'left', minWidth: 0 }}>
+      <span style={{ color: '#475569', fontSize: '15px', flex: 1, textAlign: 'left', minWidth: 0 }}>
         {displayed}<span style={{ borderRight: '2px solid #1e3a8a', marginLeft: '1px', animation: 'blink 1s infinite' }}>&nbsp;</span>
       </span>
       <span style={{
         background: '#1e3a8a', color: '#fff', padding: '6px 16px',
-        borderRadius: '8px', fontSize: '13px', fontWeight: '700', whiteSpace: 'nowrap'
+        borderRadius: '6px', fontSize: '13px', fontWeight: '600', whiteSpace: 'nowrap'
       }}>File Report →</span>
     </div>
   );
 };
-
-/* ─── Dot Grid Background ────────────────────────────────────────── */
-const DotGrid = () => (
-  <div style={{
-    position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 0, pointerEvents: 'none',
-    backgroundImage: 'radial-gradient(circle, #1e3a8a22 1px, transparent 1px)',
-    backgroundSize: '28px 28px',
-  }} />
-);
 
 /* ─── Main Landing ───────────────────────────────────────────────── */
 const Landing = () => {
@@ -142,124 +132,136 @@ const Landing = () => {
   ];
 
   return (
-    <div style={{ fontFamily: 'system-ui, -apple-system, sans-serif', background: lightBg, minHeight: '100vh' }}>
+    <div style={{ fontFamily: 'system-ui, -apple-system, sans-serif', background: lightBg, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
 
       {/* ── Official Top Banner ───────────────────────────── */}
       <div className="landing-top-banner" style={{
-        background: navy, color: '#bfdbfe',
+        background: navy, color: '#f8fafc',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        padding: '10px 32px', letterSpacing: '0.4px',
+        padding: '8px 32px', letterSpacing: '0.5px',
+        borderBottom: `1px solid rgba(255,255,255,0.1)`
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#4ade80', display: 'inline-block', boxShadow: '0 0 8px #4ade80' }} />
-          <strong style={{ color: '#fff' }}>EcoTracker Gov Portal</strong><span className="banner-separator">&nbsp;|&nbsp;</span><span className="banner-status">All Systems Operational</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: emerald, display: 'inline-block' }} />
+          <strong style={{ color: '#fff', fontWeight: '600' }}>EcoTracker Portal</strong>
+          <span className="banner-separator" style={{ color: '#64748b' }}>&nbsp;|&nbsp;</span>
+          <span className="banner-status" style={{ fontSize: '13px' }}>System Operational</span>
         </div>
-        <div className="banner-time">SYSTEM TIME: {currentTime.toLocaleTimeString()} IST</div>
+        <div className="banner-time" style={{ fontSize: '13px', color: '#cbd5e1' }}>{currentTime.toLocaleTimeString()} IST</div>
       </div>
 
       {/* ── Hero Section ──────────────────────────────────── */}
-      <section style={{ position: 'relative', background: `linear-gradient(160deg, #eff6ff 0%, #f0fdf4 50%, #f8fafc 100%)`, padding: '80px 24px 60px', textAlign: 'center', overflow: 'hidden' }}>
-        <ParticleBlobs color="#059669" count={30} contained />
-        <DotGrid />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            background: '#e0f2fe', color: navy, borderRadius: '999px',
-            padding: '6px 18px', fontSize: '13px', fontWeight: '700',
-            border: `1px solid #bae6fd`, marginBottom: '24px', letterSpacing: '0.5px'
-          }}>
-            🏛️ Municipal Environmental Infrastructure Portal
-          </div>
+      <section className="landing-hero" style={{ background: '#fff', padding: '100px 32px', borderBottom: '1px solid #e2e8f0' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '64px' }}>
+          
+          <div className="hero-content" style={{ flex: 1, textAlign: 'left' }}>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '8px',
+              color: emerald, background: '#ecfdf5', borderRadius: '999px',
+              padding: '4px 16px', fontSize: '12px', fontWeight: '600',
+              border: `1px solid #d1fae5`, marginBottom: '24px', textTransform: 'uppercase', letterSpacing: '1px'
+            }}>
+              Municipal Environmental Portal
+            </div>
 
-          <h1 style={{ fontSize: 'clamp(2.2rem, 5vw, 3.8rem)', fontWeight: '900', color: navy, margin: '0 0 20px', lineHeight: 1.1 }}>
-            Track. Report. <span style={{ color: emerald }}>Resolve.</span>
-          </h1>
+            <h1 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: '800', color: navy, margin: '0 0 24px', lineHeight: 1.15, letterSpacing: '-1px' }}>
+              Track. Report. <span style={{ color: emerald }}>Resolve.</span>
+            </h1>
 
-          <p style={{ color: slate, fontSize: 'clamp(1rem, 2vw, 1.2rem)', maxWidth: '600px', margin: '0 auto 36px', lineHeight: 1.7 }}>
-            The official Smart City portal for municipal environmental reporting.
-            Submit geo-tagged hazard data, track real-time government responses,
-            and maintain community safety standards.
-          </p>
+            <p style={{ color: slate, fontSize: 'clamp(1.1rem, 2vw, 1.25rem)', maxWidth: '580px', margin: '0 0 40px', lineHeight: 1.6 }}>
+              The official portal for municipal environmental reporting.
+              Submit geo-tagged hazard data, track real-time government responses,
+              and maintain community safety standards.
+            </p>
 
-          {/* Animated Command Bar */}
-          <CommandBar onAction={handleAccess} />
+            <div style={{ marginBottom: '40px' }}>
+              <CommandBar onAction={handleAccess} />
+            </div>
 
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '24px', flexWrap: 'wrap' }}>
-            <button onClick={handleAccess} style={{
-              background: navy, color: '#fff', border: 'none',
-              padding: '14px 32px', borderRadius: '10px', fontWeight: '800',
-              fontSize: '15px', cursor: 'pointer', transition: 'transform 0.2s',
-              boxShadow: `0 4px 20px ${navy}44`,
-            }}
-              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-              onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
-            >
-              {user ? '🗺️ Enter Dashboard' : '🔐 Authenticate to Report'}
-            </button>
-            {!user && (
-              <Link to="/register" style={{
-                background: '#fff', color: navy, border: `2px solid ${navy}`,
-                padding: '14px 32px', borderRadius: '10px', fontWeight: '700',
-                fontSize: '15px', cursor: 'pointer', textDecoration: 'none',
-                transition: 'background 0.2s',
+            <div className="landing-hero-btns" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+              <button onClick={handleAccess} style={{
+                background: navy, color: '#fff', border: 'none',
+                padding: '14px 28px', borderRadius: '6px', fontWeight: '600',
+                fontSize: '15px', cursor: 'pointer', transition: 'opacity 0.2s',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
               }}
-                onMouseEnter={e => e.currentTarget.style.background = '#eff6ff'}
-                onMouseLeave={e => e.currentTarget.style.background = '#fff'}
+                onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
+                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
               >
-                📋 Citizen Registration
-              </Link>
-            )}
+                {user ? 'Enter Dashboard' : 'Authenticate to Report'}
+              </button>
+              {!user && (
+                <Link to="/register" style={{
+                  background: '#fff', color: navy, border: `1px solid ${navy}`,
+                  padding: '14px 28px', borderRadius: '6px', fontWeight: '600',
+                  fontSize: '15px', cursor: 'pointer', textDecoration: 'none',
+                  transition: 'background 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'}
+                  onMouseLeave={e => e.currentTarget.style.background = '#fff'}
+                >
+                  Citizen Registration
+                </Link>
+              )}
+            </div>
+          </div>
+          
+          <div className="hero-graphic" style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+            <div style={{ width: '100%', maxWidth: '400px', aspectRatio: '1', background: 'radial-gradient(circle at top right, #f1f5f9, #fff)', border: '1px solid #e2e8f0', borderRadius: '24px', position: 'relative', overflow: 'hidden' }}>
+              {/* Clean abstract geometry */}
+              <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '60%', height: '60%', background: '#f8fafc', borderRadius: '50%', border: '1px solid #e2e8f0' }} />
+              <div style={{ position: 'absolute', bottom: '10%', left: '10%', width: '40%', height: '40%', background: '#ecfdf5', borderRadius: '50%', border: '1px solid #d1fae5', opacity: 0.5 }} />
+            </div>
           </div>
         </div>
       </section>
 
       {/* ── Number Ticker Stats ───────────────────────────── */}
-      <section style={{ background: navy, padding: '48px 24px' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '32px', textAlign: 'center' }}>
+      <section style={{ background: navy, padding: '64px 32px' }}>
+        <div className="landing-stats-grid" style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px' }}>
           {[
-            { label: 'Reports Logged',       value: impact?.totalReports ?? 0,              suffix: '+', color: '#bfdbfe' },
-            { label: 'Resolution Rate',       value: impact?.resolutionRate ?? 0,            suffix: '%', color: '#6ee7b7' },
-            { label: 'Avg. Response (hrs)',   value: impact?.averageResolutionHours ?? 0,    suffix: 'h', color: '#fde68a' },
-            { label: 'Resolved This Month',   value: impact?.resolvedThisMonth ?? 0,         suffix: '',  color: '#f9a8d4' },
+            { label: 'Reports Logged',       value: impact?.totalReports ?? 0,              suffix: '+', borderTop: '#60a5fa' },
+            { label: 'Resolution Rate',       value: impact?.resolutionRate ?? 0,            suffix: '%', borderTop: '#34d399' },
+            { label: 'Avg. Response Time',    value: impact?.averageResolutionHours ?? 0,    suffix: 'h', borderTop: '#fbbf24' },
+            { label: 'Resolved This Month',   value: impact?.resolvedThisMonth ?? 0,         suffix: '',  borderTop: '#f472b6' },
           ].map(stat => (
-            <div key={stat.label}>
-              <div style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: '900', color: stat.color, lineHeight: 1 }}>
+            <div key={stat.label} style={{ background: '#fff', borderRadius: '8px', padding: '32px 24px', borderTop: `4px solid ${stat.borderTop}`, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', textAlign: 'center' }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: '700', color: navy, lineHeight: 1 }}>
                 <NumberTicker target={Number(stat.value)} suffix={stat.suffix} />
               </div>
-              <div style={{ color: '#93c5fd', fontSize: '13px', marginTop: '8px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>{stat.label}</div>
+              <div style={{ color: slate, fontSize: '14px', marginTop: '12px', fontWeight: '500' }}>{stat.label}</div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── How It Works – Animated Timeline ─────────────── */}
-      <section style={{ padding: '80px 24px', background: '#fff' }}>
+      {/* ── How It Works – Vertical Timeline ─────────────── */}
+      <section style={{ padding: '80px 32px', background: '#fff', borderBottom: '1px solid #e2e8f0' }}>
         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-            <div style={{ color: emerald, fontWeight: '700', fontSize: '13px', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '8px' }}>Transparency Protocol</div>
-            <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', fontWeight: '900', color: navy, margin: 0 }}>How Your Report Gets Resolved</h2>
+          <div style={{ textAlign: 'center', marginBottom: '64px' }}>
+            <h2 style={{ fontSize: '2rem', fontWeight: '700', color: navy, margin: '0 0 16px' }}>Resolution Workflow</h2>
+            <p style={{ color: slate, fontSize: '1.1rem', margin: 0 }}>Transparent reporting from submission to resolution.</p>
           </div>
-          <div style={{ position: 'relative' }}>
+          <div style={{ position: 'relative', paddingLeft: '28px' }}>
             {/* Vertical Line */}
-            <div style={{ position: 'absolute', left: '35px', top: '20px', bottom: '20px', width: '2px', background: 'linear-gradient(to bottom, #1e3a8a, #059669)', borderRadius: '2px' }} />
+            <div style={{ position: 'absolute', left: '55px', top: '10px', bottom: '10px', width: '2px', background: '#e2e8f0' }} />
             {steps.map((step, i) => (
-              <div key={i} style={{ display: 'flex', gap: '24px', marginBottom: i < steps.length - 1 ? '36px' : 0, alignItems: 'flex-start' }}>
+              <div key={i} style={{ display: 'flex', gap: '32px', marginBottom: i < steps.length - 1 ? '48px' : 0, alignItems: 'flex-start' }}>
                 <div style={{
-                  width: '72px', height: '72px', borderRadius: '50%', flexShrink: 0,
-                  background: i === steps.length - 1 ? '#dcfce7' : '#eff6ff',
-                  border: `3px solid ${i === steps.length - 1 ? emerald : navy}`,
+                  width: '56px', height: '56px', borderRadius: '50%', flexShrink: 0,
+                  background: '#fff', border: `2px solid ${i === steps.length - 1 ? emerald : '#cbd5e1'}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '28px', position: 'relative', zIndex: 1,
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.08)'
+                  fontSize: '20px', position: 'relative', zIndex: 1,
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
                 }}>
                   {step.icon}
                 </div>
-                <div style={{ paddingTop: '16px' }}>
-                  <div style={{ fontWeight: '800', fontSize: '16px', color: navy, marginBottom: '4px' }}>
-                    <span style={{ color: slate, fontSize: '12px', fontWeight: '600', marginRight: '8px' }}>Step {i + 1}</span>
+                <div style={{ paddingTop: '10px', flex: 1 }}>
+                  <div style={{ fontWeight: '600', fontSize: '18px', color: navy, marginBottom: '8px' }}>
+                    <span style={{ color: '#94a3b8', fontSize: '14px', fontWeight: '500', marginRight: '12px' }}>0{i + 1}</span>
                     {step.label}
                   </div>
-                  <div style={{ color: slate, fontSize: '14px', lineHeight: 1.6 }}>{step.desc}</div>
+                  <div style={{ color: slate, fontSize: '15px', lineHeight: 1.6 }}>{step.desc}</div>
                 </div>
               </div>
             ))}
@@ -268,36 +270,36 @@ const Landing = () => {
       </section>
 
       {/* ── Bento Grid – City Departments ────────────────── */}
-      <section style={{ padding: '80px 24px', background: lightBg }}>
-        <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-            <div style={{ color: navy, fontWeight: '700', fontSize: '13px', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '8px' }}>Municipal Services</div>
-            <h2 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', fontWeight: '900', color: navy, margin: 0 }}>City Departments Covered</h2>
-            <p style={{ color: slate, marginTop: '12px', fontSize: '15px' }}>Reports are automatically routed to the responsible department.</p>
+      <section style={{ padding: '80px 32px', background: lightBg }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '64px' }}>
+            <h2 style={{ fontSize: '2rem', fontWeight: '700', color: navy, margin: '0 0 16px' }}>Operational Divisions</h2>
+            <p style={{ color: slate, fontSize: '1.1rem', margin: 0 }}>Issues are automatically classified and routed to the corresponding department.</p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px' }}>
+          <div className="landing-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             {depts.map(dept => (
               <div key={dept.name}
                 style={{
-                  background: '#fff', borderRadius: '16px', padding: '24px',
+                  background: '#fff', borderRadius: '8px', padding: '32px 24px',
                   border: `1px solid #e2e8f0`, cursor: 'default',
-                  transition: 'transform 0.2s, box-shadow 0.2s',
                   borderLeft: `4px solid ${dept.border}`,
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                  transition: 'transform 0.2s, box-shadow 0.2s',
+                  display: 'flex', flexDirection: 'column'
                 }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(0,0,0,0.10)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)'; }}
+                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.1)'; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)'; }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                  <div style={{ width: '48px', height: '48px', background: dept.color, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
+                  <div style={{ fontSize: '28px' }}>
                     {dept.icon}
                   </div>
-                  <div style={{ background: dept.color, color: dept.border, borderRadius: '999px', padding: '4px 12px', fontSize: '12px', fontWeight: '800' }}>
-                    {dept.count} reports
+                  <div style={{ background: '#f8fafc', color: slate, border: '1px solid #e2e8f0', borderRadius: '4px', padding: '4px 12px', fontSize: '12px', fontWeight: '600' }}>
+                    {dept.count} cases
                   </div>
                 </div>
-                <div style={{ fontWeight: '800', fontSize: '16px', color: navy, marginBottom: '6px' }}>{dept.name}</div>
-                <div style={{ color: slate, fontSize: '13px', lineHeight: 1.6 }}>{dept.desc}</div>
+                <div style={{ fontWeight: '600', fontSize: '18px', color: navy, marginBottom: '12px' }}>{dept.name}</div>
+                <div style={{ color: slate, fontSize: '14px', lineHeight: 1.6, flex: 1 }}>{dept.desc}</div>
               </div>
             ))}
           </div>
@@ -305,93 +307,97 @@ const Landing = () => {
       </section>
 
       {/* ── Infinite Marquee ──────────────────────────────── */}
-      <div style={{ background: '#e0f2fe', borderTop: `2px solid #bae6fd`, borderBottom: `2px solid #bae6fd`, overflow: 'hidden', padding: '14px 0' }}>
-        <div style={{ display: 'flex', gap: '48px', animation: 'marquee 20s linear infinite', width: 'max-content' }}>
+      <div style={{ background: '#fff', borderTop: `1px solid #e2e8f0`, borderBottom: `1px solid #e2e8f0`, overflow: 'hidden', padding: '16px 0' }}>
+        <div style={{ display: 'flex', gap: '64px', animation: 'marquee 25s linear infinite', width: 'max-content' }}>
           {(impact?.hotspots?.length
             ? [...impact.hotspots, ...impact.hotspots, ...impact.hotspots]
-            : ['District 1 • 12 Reports', 'Madhapur • Pothole Resolved', 'HiTech City • 3 Active Issues', 'Gachibowli • Water Leak Resolved', 'Kondapur • 7 Reports', 'Banjara Hills • Waste Cleared']
+            : ['District 1: 12 Cases', 'Central: Issue Resolved', 'North Sector: 3 Active', 'South Sector: Maintenance Completed', 'East End: 7 Cases', 'West Side: Checked']
           ).map((spot, i) => (
-            <span key={i} style={{ color: navy, fontSize: '13px', fontWeight: '600', whiteSpace: 'nowrap' }}>
-              🔵 {typeof spot === 'string' ? spot : `${spot.area}: ${spot.reports} reports`}
+            <span key={i} style={{ color: slate, fontSize: '14px', fontWeight: '500', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ width: '6px', height: '6px', background: emerald, borderRadius: '50%' }}></span>
+              {typeof spot === 'string' ? spot : `${spot.area}: ${spot.reports} reports`}
             </span>
           ))}
         </div>
       </div>
 
       {/* ── CTA Section ───────────────────────────────────── */}
-      <section style={{ background: `linear-gradient(135deg, ${navy} 0%, #1e40af 100%)`, padding: '80px 24px', textAlign: 'center' }}>
+      <section style={{ background: navy, padding: '80px 32px', textAlign: 'center' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}>🏙️</div>
-          <h2 style={{ color: '#fff', fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', fontWeight: '900', margin: '0 0 16px' }}>
+          <h2 style={{ color: '#fff', fontSize: '2.5rem', fontWeight: '700', margin: '0 0 24px' }}>
             Be a Responsible Citizen
           </h2>
-          <p style={{ color: '#bfdbfe', fontSize: '16px', lineHeight: 1.7, marginBottom: '36px' }}>
+          <p style={{ color: '#94a3b8', fontSize: '1.1rem', lineHeight: 1.6, marginBottom: '40px' }}>
             Every report you file helps your city become cleaner, safer, and smarter.
             Join thousands of citizens already making a difference.
           </p>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="landing-cta-btns" style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={() => {
               if (!user) return navigate('/register');
               const isAdmin = user.role === 'admin' || user.role === 'superadmin' || user.isAdmin;
               navigate(isAdmin ? '/admin' : '/home');
             }} style={{
-              background: '#fff', color: navy, border: 'none',
-              padding: '16px 40px', borderRadius: '12px', fontWeight: '900',
-              fontSize: '16px', cursor: 'pointer', transition: 'transform 0.2s',
+              background: emerald, color: '#fff', border: 'none',
+              padding: '14px 32px', borderRadius: '6px', fontWeight: '600',
+              fontSize: '15px', cursor: 'pointer', transition: 'background 0.2s',
             }}
-              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-              onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
+              onMouseEnter={e => e.currentTarget.style.background = '#047857'}
+              onMouseLeave={e => e.currentTarget.style.background = emerald}
             >
-              {user ? (user.role === 'admin' || user.isAdmin ? '🛠️ Open Admin Portal' : '🗺️ Open Map Portal') : '📋 Register as Citizen'}
+              {user ? (user.role === 'admin' || user.isAdmin ? 'Open Admin Portal' : 'Open Portal') : 'Register as Citizen'}
             </button>
             <Link to="/leaderboard" style={{
               background: 'transparent', color: '#fff',
-              border: '2px solid rgba(255,255,255,0.5)',
-              padding: '16px 32px', borderRadius: '12px', fontWeight: '700',
-              fontSize: '16px', cursor: 'pointer', textDecoration: 'none',
-            }}>
-              🏆 View Leaderboard
+              border: '1px solid #334155',
+              padding: '14px 32px', borderRadius: '6px', fontWeight: '600',
+              fontSize: '15px', cursor: 'pointer', textDecoration: 'none',
+              transition: 'background 0.2s'
+            }}
+              onMouseEnter={e => e.currentTarget.style.background = '#1e293b'}
+              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+            >
+              View Leaderboard
             </Link>
           </div>
         </div>
       </section>
 
       {/* ── Footer ────────────────────────────────────────── */}
-      <div style={{ background: '#0f172a', color: '#475569', padding: '24px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '13px' }}>
-        <div>© 2026 EcoTracker Government Portal. All rights reserved.</div>
-        <div style={{ display: 'flex', gap: '24px' }}>
-          <Link to="/login" style={{ color: '#64748b', textDecoration: 'none' }}>Login</Link>
-          <Link to="/register" style={{ color: '#64748b', textDecoration: 'none' }}>Register</Link>
-          <Link to="/leaderboard" style={{ color: '#64748b', textDecoration: 'none' }}>Leaderboard</Link>
+      <footer style={{ background: '#0f172a', borderTop: '1px solid #1e293b', color: '#64748b', padding: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', fontSize: '14px', marginTop: 'auto' }}>
+        <div>© {new Date().getFullYear()} EcoTracker Portal. All rights reserved.</div>
+        <div style={{ display: 'flex', gap: '32px' }}>
+          <Link to="/login" style={{ color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e=>e.target.style.color='#fff'} onMouseLeave={e=>e.target.style.color='#94a3b8'}>Login</Link>
+          <Link to="/register" style={{ color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e=>e.target.style.color='#fff'} onMouseLeave={e=>e.target.style.color='#94a3b8'}>Register</Link>
+          <Link to="/leaderboard" style={{ color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={e=>e.target.style.color='#fff'} onMouseLeave={e=>e.target.style.color='#94a3b8'}>Leaderboard</Link>
         </div>
-      </div>
+      </footer>
 
       {/* ── Keyframes ─────────────────────────────────────── */}
       <style>{`
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
 
-        .landing-top-banner { font-size: 15px; }
+        @media (max-width: 1024px) {
+          .landing-hero > div { flex-direction: column !important; text-align: center !important; }
+          .hero-content { text-align: center !important; }
+          .landing-hero-btns { justify-content: center !important; }
+          .hero-graphic { display: none !important; }
+          .landing-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .landing-bento-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
 
         @media (max-width: 768px) {
-          .landing-top-banner { flex-direction: column; gap: 8px; font-size: 14px; padding: 12px 20px !important; text-align: center; }
-          .landing-top-banner > div { justify-content: center; width: 100%; }
-          
-          .landing-stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px !important; }
+          .landing-top-banner { flex-direction: column; gap: 8px; text-align: center; }
           .landing-bento-grid { grid-template-columns: 1fr !important; }
-          .landing-timeline { padding: 0 !important; }
-          .landing-cta-btns { flex-direction: column !important; align-items: center !important; }
-          .landing-cta-btns a, .landing-cta-btns button { width: 100% !important; max-width: 320px !important; }
-          .landing-hero-btns { flex-direction: column !important; align-items: center !important; }
-          .landing-hero-btns a, .landing-hero-btns button { width: 100% !important; max-width: 320px !important; }
+          .landing-cta-btns { flex-direction: column !important; align-items: stretch !important; }
+          .landing-cta-btns a, .landing-cta-btns button { width: 100% !important; box-sizing: border-box; text-align: center; }
+          .landing-hero-btns { flex-direction: column !important; align-items: stretch !important; }
+          .landing-hero-btns a, .landing-hero-btns button { width: 100% !important; box-sizing: border-box; text-align: center; }
         }
 
         @media (max-width: 480px) {
-          .landing-top-banner { font-size: 13px; }
-          .banner-separator, .banner-status { display: none; }
-          
-          .landing-stats-grid { grid-template-columns: 1fr 1fr !important; }
-          .landing-ticker { display: none; }
+          .banner-separator, .banner-status { display: none !important; }
+          .landing-stats-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </div>
