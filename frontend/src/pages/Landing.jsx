@@ -206,11 +206,49 @@ const Landing = () => {
             </div>
           </div>
           
-          <div className="hero-graphic" style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-            <div style={{ width: '100%', maxWidth: '400px', aspectRatio: '1', background: 'radial-gradient(circle at top right, #f1f5f9, #fff)', border: '1px solid #e2e8f0', borderRadius: '24px', position: 'relative', overflow: 'hidden' }}>
-              {/* Clean abstract geometry */}
-              <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '60%', height: '60%', background: '#f8fafc', borderRadius: '50%', border: '1px solid #e2e8f0' }} />
-              <div style={{ position: 'absolute', bottom: '10%', left: '10%', width: '40%', height: '40%', background: '#ecfdf5', borderRadius: '50%', border: '1px solid #d1fae5', opacity: 0.5 }} />
+          <div className="hero-graphic" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div style={{ width: '100%', maxWidth: '420px', aspectRatio: '1', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {/* Main morphing blob */}
+              <div className="liquid-blob-main" style={{
+                position: 'absolute', width: '75%', height: '75%',
+                background: 'linear-gradient(135deg, rgba(96,165,250,0.35) 0%, rgba(59,130,246,0.2) 40%, rgba(5,150,105,0.15) 100%)',
+                borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%',
+                animation: 'morphBlob1 8s ease-in-out infinite',
+                filter: 'blur(1px)',
+                boxShadow: '0 0 60px rgba(96,165,250,0.15), inset 0 0 40px rgba(255,255,255,0.3)',
+              }} />
+              {/* Secondary floating blob */}
+              <div className="liquid-blob-secondary" style={{
+                position: 'absolute', width: '45%', height: '45%', top: '5%', right: '8%',
+                background: 'linear-gradient(160deg, rgba(96,165,250,0.3) 0%, rgba(147,197,253,0.2) 60%, rgba(224,242,254,0.3) 100%)',
+                borderRadius: '50% 50% 50% 50% / 60% 40% 60% 40%',
+                animation: 'morphBlob2 6s ease-in-out infinite',
+                filter: 'blur(0.5px)',
+                boxShadow: 'inset 0 0 30px rgba(255,255,255,0.4)',
+              }} />
+              {/* Third small orbiting blob */}
+              <div className="liquid-blob-tertiary" style={{
+                position: 'absolute', width: '28%', height: '28%', bottom: '12%', left: '12%',
+                background: 'linear-gradient(180deg, rgba(5,150,105,0.2) 0%, rgba(52,211,153,0.15) 50%, rgba(209,250,229,0.25) 100%)',
+                borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%',
+                animation: 'morphBlob3 7s ease-in-out infinite',
+                filter: 'blur(0.5px)',
+                boxShadow: 'inset 0 0 20px rgba(255,255,255,0.3)',
+              }} />
+              {/* Glossy highlight sphere */}
+              <div style={{
+                position: 'absolute', width: '18%', height: '18%', top: '20%', left: '35%',
+                background: 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.8) 0%, rgba(191,219,254,0.3) 50%, transparent 70%)',
+                borderRadius: '50%',
+                animation: 'floatSphere 5s ease-in-out infinite',
+              }} />
+              {/* Small accent sphere */}
+              <div style={{
+                position: 'absolute', width: '10%', height: '10%', bottom: '30%', right: '20%',
+                background: 'radial-gradient(circle at 40% 40%, rgba(255,255,255,0.9) 0%, rgba(96,165,250,0.2) 60%, transparent 80%)',
+                borderRadius: '50%',
+                animation: 'floatSphere 4s ease-in-out 1s infinite',
+              }} />
             </div>
           </div>
         </div>
@@ -376,6 +414,27 @@ const Landing = () => {
       <style>{`
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+        @keyframes morphBlob1 {
+          0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(0deg) scale(1); }
+          25% { border-radius: 58% 42% 55% 45% / 56% 64% 36% 44%; transform: rotate(5deg) scale(1.04); }
+          50% { border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%; transform: rotate(-3deg) scale(0.97); }
+          75% { border-radius: 33% 67% 58% 42% / 63% 38% 62% 37%; transform: rotate(4deg) scale(1.02); }
+        }
+        @keyframes morphBlob2 {
+          0%, 100% { border-radius: 50% 50% 50% 50% / 60% 40% 60% 40%; transform: translate(0, 0) scale(1); }
+          33% { border-radius: 40% 60% 65% 35% / 45% 55% 45% 55%; transform: translate(-8px, 12px) scale(1.06); }
+          66% { border-radius: 65% 35% 40% 60% / 55% 35% 65% 45%; transform: translate(6px, -8px) scale(0.95); }
+        }
+        @keyframes morphBlob3 {
+          0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; transform: translate(0, 0) rotate(0deg); }
+          33% { border-radius: 40% 60% 70% 30% / 40% 70% 30% 60%; transform: translate(10px, -6px) rotate(-8deg); }
+          66% { border-radius: 30% 70% 40% 60% / 50% 40% 60% 50%; transform: translate(-6px, 10px) rotate(6deg); }
+        }
+        @keyframes floatSphere {
+          0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+          50% { transform: translate(8px, -12px) scale(1.15); opacity: 1; }
+        }
 
         @media (max-width: 1024px) {
           .landing-hero > div { flex-direction: column !important; text-align: center !important; }
