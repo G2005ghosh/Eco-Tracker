@@ -107,7 +107,10 @@ def get_all_issues():
 def get_my_reports(current_user):
     try:
         db = current_app.db
-        issues = list(db.issues.find({'userId': current_user['_id']}).sort('createdAt', -1))
+        uid_str = str(current_user['_id'])
+        issues = list(db.issues.find({
+            'userId': {'$in': [uid_str, current_user['_id']]}
+        }).sort('createdAt', -1))
         return jsonify(serialize_list(issues)), 200
     except Exception as e:
         print(f"❌ Error fetching user reports: {e}")
@@ -497,10 +500,10 @@ def create_issue(current_user):
                 'updatedAt': datetime.datetime.utcnow().isoformat(),
                 'message': 'Report submitted',
             }],
-            'followerIds': [current_user['_id']],
+            'followerIds': [str(current_user['_id'])],
             'upvotes': [str(current_user['_id'])],
             'comments': [],
-            'userId': current_user['_id'],
+            'userId': str(current_user['_id']),
             'reportedBy': current_user.get('name', 'Citizen'),
             'createdAt': datetime.datetime.utcnow().isoformat(),
             'updatedAt': datetime.datetime.utcnow().isoformat(),
@@ -752,23 +755,27 @@ def get_leaderboard():
     db = current_app.db
     users = list(db.users.find({}, {'password': 0}))
     leaderboard = []
-    
+
     for u in users:
         uid = str(u['_id'])
         uname = u.get('name', 'Citizen')
-        
-        user_issues = list(db.issues.find({'userId': u['_id']}))
+
+        # userId is stored as a string in the issues collection,
+        # so query both the string and the ObjectId to be safe.
+        user_issues = list(db.issues.find({
+            'userId': {'$in': [uid, u['_id']]}
+        }))
         reports_count = len(user_issues)
-        
+
         upvotes_received = 0
         comments_received = 0
-        
+
         for issue in user_issues:
             upvotes_received += len(issue.get('upvotes', []))
             comments_received += len(issue.get('comments', []))
-            
+
         score = (reports_count * 10) + (upvotes_received * 2) + (comments_received * 5)
-        
+
         if score > 0 or reports_count > 0:
             leaderboard.append({
                 'id': uid,
@@ -778,7 +785,7 @@ def get_leaderboard():
                 'comments': comments_received,
                 'score': score
             })
-            
+
     leaderboard.sort(key=lambda x: x['score'], reverse=True)
     return jsonify(leaderboard[:50]), 200
 

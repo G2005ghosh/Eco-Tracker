@@ -247,7 +247,9 @@ export const issueService = {
     runSlaWatchdog,
     getSlaStatus,
     parseVoiceReport,
-    getIoTSensors
+    getIoTSensors,
+    getLeaderboard,
+    analyzeImage
 };
 
 // Default Export Object

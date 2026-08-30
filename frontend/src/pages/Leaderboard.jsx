@@ -69,11 +69,11 @@ const Leaderboard = () => {
             {/* 2nd place */}
             {top3[1] && (
               <div style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: '6px' }}>{top3[1].name.charAt(0).toUpperCase()}</div>
+                <div style={{ fontSize: '2.5rem', marginBottom: '6px' }}>{(top3[1].name || 'C').charAt(0).toUpperCase()}</div>
                 <div style={{ background: '#fff', borderRadius: '16px', padding: '16px 12px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', border: '2px solid #e2e8f0' }}>
                   <div style={{ fontSize: '2rem' }}>🥈</div>
-                  <div style={{ fontWeight: '800', fontSize: '15px', color: '#0f172a', marginTop: '6px' }}>{top3[1].name}</div>
-                  <div style={{ fontSize: '22px', fontWeight: '900', color: '#94a3b8', marginTop: '4px' }}>{top3[1].score}</div>
+                  <div style={{ fontWeight: '800', fontSize: '15px', color: '#0f172a', marginTop: '6px' }}>{top3[1].name || 'Citizen'}</div>
+                  <div style={{ fontSize: '22px', fontWeight: '900', color: '#94a3b8', marginTop: '4px' }}>{top3[1].score || 0}</div>
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>pts</div>
                 </div>
                 <div style={{ background: '#94a3b8', height: '60px', borderRadius: '8px 8px 0 0', marginTop: '4px' }} />
@@ -82,11 +82,11 @@ const Leaderboard = () => {
             {/* 1st place */}
             {top3[0] && (
               <div style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: '3rem', marginBottom: '6px' }}>{top3[0].name.charAt(0).toUpperCase()}</div>
+                <div style={{ fontSize: '3rem', marginBottom: '6px' }}>{(top3[0].name || 'C').charAt(0).toUpperCase()}</div>
                 <div style={{ background: 'linear-gradient(135deg,#fef3c7,#fffbeb)', borderRadius: '16px', padding: '20px 16px', boxShadow: '0 8px 30px rgba(245,158,11,0.3)', border: '2px solid #f59e0b' }}>
                   <div style={{ fontSize: '2.5rem' }}>🥇</div>
-                  <div style={{ fontWeight: '900', fontSize: '17px', color: '#0f172a', marginTop: '6px' }}>{top3[0].name}</div>
-                  <div style={{ fontSize: '30px', fontWeight: '900', color: '#f59e0b', marginTop: '4px' }}>{top3[0].score}</div>
+                  <div style={{ fontWeight: '900', fontSize: '17px', color: '#0f172a', marginTop: '6px' }}>{top3[0].name || 'Citizen'}</div>
+                  <div style={{ fontSize: '30px', fontWeight: '900', color: '#f59e0b', marginTop: '4px' }}>{top3[0].score || 0}</div>
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>pts</div>
                 </div>
                 <div style={{ background: '#f59e0b', height: '90px', borderRadius: '8px 8px 0 0', marginTop: '4px' }} />
@@ -95,11 +95,11 @@ const Leaderboard = () => {
             {/* 3rd place */}
             {top3[2] && (
               <div style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: '2.5rem', marginBottom: '6px' }}>{top3[2].name.charAt(0).toUpperCase()}</div>
+                <div style={{ fontSize: '2.5rem', marginBottom: '6px' }}>{(top3[2].name || 'C').charAt(0).toUpperCase()}</div>
                 <div style={{ background: '#fff', borderRadius: '16px', padding: '16px 12px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', border: '2px solid #e2e8f0' }}>
                   <div style={{ fontSize: '2rem' }}>🥉</div>
-                  <div style={{ fontWeight: '800', fontSize: '15px', color: '#0f172a', marginTop: '6px' }}>{top3[2].name}</div>
-                  <div style={{ fontSize: '22px', fontWeight: '900', color: '#b45309', marginTop: '4px' }}>{top3[2].score}</div>
+                  <div style={{ fontWeight: '800', fontSize: '15px', color: '#0f172a', marginTop: '6px' }}>{top3[2].name || 'Citizen'}</div>
+                  <div style={{ fontSize: '22px', fontWeight: '900', color: '#b45309', marginTop: '4px' }}>{top3[2].score || 0}</div>
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>pts</div>
                 </div>
                 <div style={{ background: '#b45309', height: '40px', borderRadius: '8px 8px 0 0', marginTop: '4px' }} />
@@ -144,9 +144,9 @@ const Leaderboard = () => {
                       <td style={{ padding: '14px 16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg,#0284c7,#38bdf8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: '800', fontSize: '14px', flexShrink: 0 }}>
-                            {user.name.charAt(0).toUpperCase()}
+                            {(user.name || 'C').charAt(0).toUpperCase()}
                           </div>
-                          <span style={{ fontWeight: '600', color: '#0f172a' }}>{user.name}</span>
+                          <span style={{ fontWeight: '600', color: '#0f172a' }}>{user.name || 'Citizen'}</span>
                         </div>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
