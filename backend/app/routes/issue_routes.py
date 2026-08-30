@@ -2,12 +2,17 @@ import datetime
 import math
 import os
 import uuid
+import threading
 from urllib.parse import urlparse
 from flask import Blueprint, request, jsonify, current_app
 from cloudinary import uploader
 from bson import ObjectId
 from app.models import serialize_doc, serialize_list
 from app.utils.decorators import admin_required, token_required
+from app.utils.ai_helper import (
+    ai_priority_score, ai_sentiment_summary,
+    ai_semantic_duplicate_check, ai_route_department,
+)
 
 issue_bp = Blueprint('issues', __name__)
 
@@ -156,6 +161,83 @@ def get_public_impact():
     }), 200
 
 
+@issue_bp.route('/ai-duplicate-check', methods=['POST'])
+@token_required
+def check_semantic_duplicates(current_user):
+    data = request.get_json()
+    title = data.get('title')
+    category = data.get('category')
+    if not title or not category:
+        return jsonify({'message': 'Title and category required'}), 400
+        
+    nearby = list(current_app.db.issues.find({
+        'status': {'$ne': 'Resolved'},
+        'category': category,
+    }))[:10]
+    
+    if not nearby:
+        return jsonify(None), 200
+        
+    semantic_res = ai_semantic_duplicate_check(title, [{'id': str(n['_id']), 'title': n.get('title', '')} for n in nearby])
+    if semantic_res and semantic_res.get('duplicateOf') and semantic_res.get('confidence', 0) > 75:
+        dup = next((n for n in nearby if str(n['_id']) == semantic_res['duplicateOf']), None)
+        if dup:
+            dup['aiMatchReason'] = semantic_res.get('reason')
+            return jsonify(serialize_doc(dup)), 200
+    return jsonify(None), 200
+
+@issue_bp.route('/spam-flagged', methods=['GET'])
+@admin_required
+def get_spam_flagged(current_user):
+    try:
+        issues = list(current_app.db.issues.find({'aiSpamFlag': True}).sort('createdAt', -1))
+        return jsonify(serialize_list(issues)), 200
+    except Exception as e:
+        return jsonify({'message': 'Database error'}), 500
+
+@issue_bp.route('/by-department', methods=['GET'])
+@admin_required
+def get_by_department(current_user):
+    dept = request.args.get('dept')
+    if not dept:
+        return jsonify({'message': 'Department required'}), 400
+    try:
+        issues = list(current_app.db.issues.find({'aiDepartment': dept}).sort('createdAt', -1))
+        return jsonify(serialize_list(issues)), 200
+    except Exception as e:
+        return jsonify({'message': 'Database error'}), 500
+
+@issue_bp.route('/<issue_id>/sentiment', methods=['GET'])
+@token_required
+def get_sentiment(current_user, issue_id):
+    try:
+        obj_id = ObjectId(issue_id)
+    except Exception:
+        return jsonify({'message': 'Invalid issue ID'}), 400
+
+    issue = current_app.db.issues.find_one({'_id': obj_id})
+    if not issue:
+        return jsonify({'message': 'Issue not found'}), 404
+
+    # Use cached sentiment if available and comment count hasn't changed
+    cached = issue.get('aiSentiment')
+    comments = issue.get('comments', [])
+    if cached and cached.get('commentCount') == len(comments):
+        return jsonify(cached['result']), 200
+
+    if len(comments) < 3:
+        return jsonify({'message': 'Not enough comments for sentiment analysis'}), 400
+
+    sentiment_res = ai_sentiment_summary(issue.get('title', ''), comments)
+    if sentiment_res:
+        current_app.db.issues.update_one(
+            {'_id': obj_id},
+            {'$set': {'aiSentiment': {'commentCount': len(comments), 'result': sentiment_res}}}
+        )
+        return jsonify(sentiment_res), 200
+
+    return jsonify({'message': 'AI analysis failed or unavailable'}), 503
+
 @issue_bp.route('/upload-image', methods=['POST'])
 @token_required
 def upload_image(current_user):
@@ -213,6 +295,20 @@ def create_issue(current_user):
 
     try:
         duplicate = find_duplicate_issue(db, title, category, lat, lng)
+        if not duplicate:
+            # Fallback to AI Semantic Check if simple overlap fails
+            nearby = list(db.issues.find({
+                'status': {'$ne': 'Resolved'},
+                'category': category,
+            }))[:10]
+            if nearby:
+                semantic_res = ai_semantic_duplicate_check(title, [{'id': str(n['_id']), 'title': n.get('title', '')} for n in nearby])
+                if semantic_res and semantic_res.get('duplicateOf') and semantic_res.get('confidence', 0) > 75:
+                    dup_id = semantic_res['duplicateOf']
+                    duplicate = next((n for n in nearby if str(n['_id']) == dup_id), None)
+                    if duplicate:
+                        duplicate['aiMatchReason'] = semantic_res.get('reason')
+
         if duplicate:
             return jsonify({
                 'message': 'A similar unresolved report already exists nearby.',
@@ -242,11 +338,37 @@ def create_issue(current_user):
             'updatedAt': datetime.datetime.utcnow().isoformat(),
         }
         result = db.issues.insert_one(issue_doc)
-        issue_doc['_id'] = str(result.inserted_id)
+        inserted_id_str = str(result.inserted_id)
+        issue_doc['_id'] = inserted_id_str
         
         # Ensure userId is stringified for JSON compatibility before returning
         if isinstance(issue_doc.get('userId'), ObjectId):
             issue_doc['userId'] = str(issue_doc['userId'])
+
+        # Background AI enrichment (Score & Routing)
+        def _enrich_issue(issue_id, title, category, severity, details):
+            score_res = ai_priority_score(title, category, severity, details)
+            route_res = ai_route_department(title, category, severity, details)
+            if score_res or route_res:
+                update_doc = {}
+                if score_res:
+                    update_doc.update({
+                        'aiPriorityScore': score_res.get('score'),
+                        'aiSpamFlag': score_res.get('spam', False),
+                        'aiScoreReason': score_res.get('reason', ''),
+                    })
+                if route_res:
+                    update_doc.update({
+                        'aiDepartment': route_res.get('department'),
+                        'aiSubDepartment': route_res.get('subDepartment'),
+                        'aiSuggestedAction': route_res.get('suggestedAction'),
+                    })
+                db.issues.update_one({'_id': ObjectId(issue_id)}, {'$set': update_doc})
+
+        threading.Thread(
+            target=_enrich_issue,
+            args=(inserted_id_str, title, category, severity, details)
+        ).start()
 
         return jsonify(issue_doc), 201
         
@@ -479,15 +601,18 @@ def ai_analyze_image(current_user):
 
         prompt = 'You are an environmental issue classifier. Look at this image and respond ONLY with a JSON object in this exact format: {"category": "<one of: Waste, Infrastructure, Water, Public Property, Other>", "severity": "<one of: Low, Medium, High, Critical>", "reason": "<one short sentence explaining your choice>"}'
 
+        ollama_url = os.getenv('OLLAMA_URL', 'http://localhost:11434/api/generate')
+        ollama_model = os.getenv('OLLAMA_MODEL', 'llava')
+
         ollama_payload = _json.dumps({
-            'model': 'llava',
+            'model': ollama_model,
             'prompt': prompt,
             'images': [image_b64],
             'stream': False
         }).encode('utf-8')
 
         ollama_req = urllib.request.Request(
-            'http://localhost:11434/api/generate',
+            ollama_url,
             data=ollama_payload,
             headers={'Content-Type': 'application/json'},
             method='POST'

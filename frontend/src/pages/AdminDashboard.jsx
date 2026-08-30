@@ -34,10 +34,12 @@ const AdminDashboard = () => {
   const [activeNav, setActiveNav] = useState('overview');
 
   /* issues-table filters */
-  const [searchQuery,    setSearchQuery]    = useState('');
-  const [statusFilter,   setStatusFilter]   = useState('All');
-  const [severityFilter, setSeverityFilter] = useState('All');
-  const [previewImage,   setPreviewImage]   = useState(null);
+  const [searchQuery,      setSearchQuery]      = useState('');
+  const [statusFilter,     setStatusFilter]     = useState('All');
+  const [severityFilter,   setSeverityFilter]   = useState('All');
+  const [departmentFilter, setDepartmentFilter] = useState('All');
+  const [spamFilter,       setSpamFilter]       = useState('all');
+  const [previewImage,     setPreviewImage]     = useState(null);
 
   const exportToCSV = () => {
     if (!filteredIssues || filteredIssues.length === 0) return alert('No issues to export');
@@ -142,14 +144,32 @@ const AdminDashboard = () => {
     issues.reduce((acc,i)=>{const c=i.category||'Other'; acc[c]=(acc[c]||0)+1; return acc;},{})
   ).sort(([,a],[,b])=>b-a);
 
+  const deptChartData = Object.entries(
+    issues.reduce((acc,i)=>{const d=i.aiDepartment||'General Administration'; acc[d]=(acc[d]||0)+1; return acc;},{})
+  ).sort(([,a],[,b])=>b-a);
+
+  const DEPARTMENTS = [
+    'All', 'Sanitation', 'Water Works', 'Public Works', 'Electrical',
+    'Parks & Recreation', 'Environmental', 'Traffic & Roads', 'General Administration'
+  ];
+
   const filteredIssues = issues.filter(i => {
     const q = searchQuery.toLowerCase();
     const match = (i.title||'').toLowerCase().includes(q)
                || String(i._id||i.id||'').toLowerCase().includes(q)
                || (i.reportedBy||'').toLowerCase().includes(q);
+    const matchesDept = departmentFilter === 'All' || (i.aiDepartment || 'General Administration') === departmentFilter;
+    const matchesSpam = spamFilter === 'all' 
+      ? true 
+      : spamFilter === 'spam' 
+        ? Boolean(i.aiSpamFlag) 
+        : !i.aiSpamFlag;
+
     return match
       && (statusFilter==='All'   || i.status===statusFilter)
-      && (severityFilter==='All' || i.severity===severityFilter);
+      && (severityFilter==='All' || i.severity===severityFilter)
+      && matchesDept
+      && matchesSpam;
   });
 
   /* ── shared styles ── */
@@ -333,8 +353,13 @@ const AdminDashboard = () => {
                   <span>🔍</span>
                   <input type="text" placeholder="Search ID, title, reporter…" value={searchQuery}
                     onChange={e=>setSearchQuery(e.target.value)}
-                    style={{border:'none',background:'transparent',outline:'none',fontSize:'13px',width:'170px'}} />
+                    style={{border:'none',background:'transparent',outline:'none',fontSize:'13px',width:'160px'}} />
                 </div>
+                <select value={departmentFilter} onChange={e=>setDepartmentFilter(e.target.value)}
+                  style={{padding:'8px 11px',borderRadius:'9px',border:'1px solid #e2e8f0',background:'#f8fafc',fontSize:'13px',outline:'none'}}>
+                  <option value="All">All Departments</option>
+                  {DEPARTMENTS.filter(d=>d!=='All').map(d=><option key={d} value={d}>{d}</option>)}
+                </select>
                 <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}
                   style={{padding:'8px 11px',borderRadius:'9px',border:'1px solid #e2e8f0',background:'#f8fafc',fontSize:'13px',outline:'none'}}>
                   <option value="All">All Statuses</option>
@@ -345,6 +370,19 @@ const AdminDashboard = () => {
                   <option value="All">All Severities</option>
                   <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
                 </select>
+                <button 
+                  onClick={()=>setSpamFilter(p => p==='spam' ? 'all' : 'spam')}
+                  style={{
+                    padding:'8px 12px',
+                    background: spamFilter==='spam' ? '#fee2e2' : '#f8fafc',
+                    color: spamFilter==='spam' ? '#dc2626' : '#64748b',
+                    border: `1px solid ${spamFilter==='spam' ? '#fca5a5' : '#e2e8f0'}`,
+                    borderRadius:'9px', fontWeight:'700', cursor:'pointer', fontSize:'13px',
+                    display:'flex', alignItems:'center', gap:'6px'
+                  }}
+                >
+                  <span>🚨</span> {spamFilter==='spam' ? 'Viewing Spam Only' : 'Spam Queue'}
+                </button>
               </div>
             </div>
 
@@ -352,7 +390,7 @@ const AdminDashboard = () => {
               <table style={{width:'100%',borderCollapse:'collapse',fontSize:'13px'}}>
                 <thead>
                   <tr style={{borderBottom:'2px solid #f1f5f9',color:'#64748b',textTransform:'uppercase',letterSpacing:'0.5px',fontSize:'11px'}}>
-                    {['ID','Incident Details','Category','Severity','Date','Status','Quick Action'].map(h=>(
+                    {['ID','Incident Details','Department','Category','AI Score','Severity','Date','Status','Quick Action'].map(h=>(
                       <th key={h} style={{padding:'10px 14px',textAlign:'left',fontWeight:'700'}}>{h}</th>
                     ))}
                   </tr>
@@ -365,7 +403,7 @@ const AdminDashboard = () => {
                     const stColor = {'Pending':{bg:'#fef9c3',c:'#ca8a04'},'In Progress':{bg:'#dbeafe',c:'#2563eb'},Resolved:{bg:'#dcfce7',c:'#16a34a'}};
                     const stc = stColor[issue.status]||{bg:'#f1f5f9',c:'#64748b'};
                     return (
-                      <tr key={uid} style={{borderBottom:'1px solid #f8fafc'}}>
+                      <tr key={uid} style={{borderBottom:'1px solid #f8fafc', background: issue.aiSpamFlag ? '#fef2f2' : 'transparent'}}>
                         <td style={{padding:'13px 14px',fontFamily:'monospace',color:'#64748b',fontWeight:'600'}}>{String(uid||'').slice(-6)||'N/A'}</td>
                         <td style={{padding:'13px 14px'}}>
                           <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
@@ -374,13 +412,48 @@ const AdminDashboard = () => {
                                 style={{width:'38px',height:'38px',objectFit:'cover',borderRadius:'7px',cursor:'pointer',border:'1px solid #e2e8f0',flexShrink:0}} />
                             )}
                             <div>
-                              <div style={{fontWeight:'600',color:'#1e293b'}}>{issue.title}</div>
-                              <div style={{fontSize:'11px',color:'#94a3b8',marginTop:'2px'}}>{issue.reportedBy||'Citizen'} · {issue.area||'Zone'}</div>
+                              <div style={{fontWeight:'600',color:'#1e293b'}}>
+                                {issue.title}
+                                {issue.aiSpamFlag && (
+                                  <span style={{marginLeft:'6px',fontSize:'10px',background:'#dc2626',color:'#fff',padding:'2px 5px',borderRadius:'4px',fontWeight:'bold'}}>
+                                    SPAM
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{fontSize:'11px',color:'#94a3b8',marginTop:'2px'}}>
+                                {issue.reportedBy||'Citizen'} · {issue.area||'Zone'}
+                                {issue.aiSentiment?.result?.summary && (
+                                  <span style={{display:'block',color:'#0284c7',marginTop:'2px',fontStyle:'italic'}}>
+                                    💬 Sentiment: {issue.aiSentiment.result.summary}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </td>
                         <td style={{padding:'13px 14px'}}>
+                          <span style={{background:'#eff6ff',color:'#1d4ed8',border:'1px solid #bfdbfe',padding:'3px 8px',borderRadius:'6px',fontSize:'11px',fontWeight:'700',whiteSpace:'nowrap'}}>
+                            🏢 {issue.aiDepartment || 'General Admin'}
+                          </span>
+                        </td>
+                        <td style={{padding:'13px 14px'}}>
                           <span style={{background:'#f1f5f9',padding:'3px 9px',borderRadius:'6px',fontSize:'12px',fontWeight:'600',color:'#475569'}}>{issue.category}</span>
+                        </td>
+                        <td style={{padding:'13px 14px'}}>
+                          {issue.aiPriorityScore !== undefined && issue.aiPriorityScore !== null ? (
+                            <span 
+                              title={issue.aiScoreReason || ''}
+                              style={{
+                                background: issue.aiPriorityScore >= 7 ? '#dcfce7' : issue.aiPriorityScore <= 3 ? '#fee2e2' : '#fef9c3',
+                                color: issue.aiPriorityScore >= 7 ? '#16a34a' : issue.aiPriorityScore <= 3 ? '#dc2626' : '#ca8a04',
+                                padding:'3px 8px', borderRadius:'6px', fontSize:'12px', fontWeight:'800', cursor:'help', display:'inline-block'
+                              }}
+                            >
+                              🧠 {issue.aiPriorityScore}/10
+                            </span>
+                          ) : (
+                            <span style={{color:'#94a3b8',fontSize:'11px'}}>—</span>
+                          )}
                         </td>
                         <td style={{padding:'13px 14px'}}>
                           <span style={{background:sc.bg,color:sc.c,padding:'3px 9px',borderRadius:'6px',fontSize:'12px',fontWeight:'700'}}>{issue.severity||'Medium'}</span>
@@ -400,7 +473,7 @@ const AdminDashboard = () => {
                       </tr>
                     );
                   }) : (
-                    <tr><td colSpan="7" style={{textAlign:'center',padding:'40px',color:'#94a3b8'}}>No incidents match your filters.</td></tr>
+                    <tr><td colSpan="9" style={{textAlign:'center',padding:'40px',color:'#94a3b8'}}>No incidents match your filters.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -504,6 +577,23 @@ const AdminDashboard = () => {
                   </BarChart>
                 </ResponsiveContainer>
               ) : <p style={{textAlign:'center',color:'#94a3b8',padding:'50px 0'}}>No data yet.</p>}
+            </div>
+
+            {/* Smart Department Routing Breakdown */}
+            <div style={{...card, gridColumn:'1/-1'}}>
+              <div style={{fontWeight:'800',fontSize:'16px',color:'#1e293b',marginBottom:'4px'}}>🎯 Smart AI Department Workload</div>
+              <div style={{fontSize:'13px',color:'#0284c7',marginBottom:'18px'}}>Automatic civic department classification across current issues.</div>
+              {deptChartData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={deptChartData.map(([name,count])=>({name,count}))}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                    <XAxis dataKey="name" tick={{fontSize:11}} interval={0} angle={-15} textAnchor="end" height={60} />
+                    <YAxis allowDecimals={false} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#3b82f6" radius={[6,6,0,0]} barSize={35} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : <p style={{textAlign:'center',color:'#94a3b8',padding:'30px 0'}}>No department data yet.</p>}
             </div>
 
             {/* Summary row */}

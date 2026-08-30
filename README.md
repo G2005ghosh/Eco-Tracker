@@ -148,3 +148,31 @@ Run frontend verification and production build tests:
 cd frontend
 npm test
 ```
+
+---
+
+## 🐳 Running with Docker
+
+EcoTracker is containerized and ready to run with a single command via Docker Compose.
+
+### 1. Prerequisites
+- Docker Desktop installed and running
+- Ollama running on your host machine (for local AI features)
+
+### 2. Start the Application
+From the root directory, run:
+
+```bash
+docker compose up -d
+```
+
+This will spin up:
+- **Frontend Container (`ecotracker-frontend`):** High-performance Nginx web server on `http://localhost:3000`
+- **Backend Container (`ecotracker-backend`):** Python Flask API server with Gunicorn on `http://localhost:5000`
+- **Host AI Bridge:** Automatically routes AI queries from inside the Docker container to your host machine's Ollama instance at `http://host.docker.internal:11434`
+
+### 3. Stop Containers
+```bash
+docker compose down
+```
+

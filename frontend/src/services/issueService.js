@@ -145,6 +145,35 @@ export const getUserStats = async () => {
     return response.json();
 };
 
+// AI Feature Endpoints
+export const getSentiment = async (issueId) => {
+    const response = await fetch(`${API_URL}/${issueId}/sentiment`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to load sentiment analysis');
+    return response.json();
+};
+
+export const aiDuplicateCheck = async (data) => {
+    const response = await fetch(`${API_URL}/ai-duplicate-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+        body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed semantic duplicate check');
+    return response.json();
+};
+
+export const getSpamFlagged = async () => {
+    const response = await fetch(`${API_URL}/spam-flagged`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to load spam queue');
+    return response.json();
+};
+
+export const getByDepartment = async (dept) => {
+    const response = await fetch(`${API_URL}/by-department?dept=${dept}`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to load department issues');
+    return response.json();
+};
+
 // Named Export Object
 export const issueService = {
     getAllIssues,
@@ -159,7 +188,11 @@ export const issueService = {
     updateIssueStatus,
     upvoteIssue,
     addComment,
-    getUserStats
+    getUserStats,
+    getSentiment,
+    aiDuplicateCheck,
+    getSpamFlagged,
+    getByDepartment
 };
 
 // Default Export Object

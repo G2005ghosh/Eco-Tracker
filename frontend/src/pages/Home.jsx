@@ -254,6 +254,10 @@ const Home = () => {
     setIsModalOpen(true);
   };
 
+  const [sentimentData, setSentimentData] = useState({});
+  const [isFetchingSentiment, setIsFetchingSentiment] = useState(false);
+  const [bypassedDuplicate, setBypassedDuplicate] = useState(false);
+
   // --- SUBMIT NEW PIN TO API ---
   const handleCreatePin = async (e) => {
     e.preventDefault();
@@ -270,11 +274,42 @@ const Home = () => {
         imageUrl: newPin.imageUrl.trim()
       };
 
+      if (!bypassedDuplicate) {
+        try {
+          const dupRes = await issueService.aiDuplicateCheck({
+            title: payload.title,
+            category: payload.category,
+            lat: payload.lat,
+            lng: payload.lng
+          });
+          if (dupRes) {
+            toast.error(
+              <div>
+                <b>Possible Duplicate Found!</b>
+                <p style={{ margin: '4px 0' }}>AI Match: {dupRes.aiMatchReason}</p>
+                <button 
+                  onClick={() => { setBypassedDuplicate(true); toast.dismiss(); }} 
+                  style={{ background: '#dc2626', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', marginTop: '5px' }}
+                >
+                  Submit Anyway
+                </button>
+              </div>,
+              { duration: 8000 }
+            );
+            setIsSubmitting(false);
+            return;
+          }
+        } catch (err) {
+          console.warn('Duplicate check failed', err);
+        }
+      }
+      
       const createdPin = await issueService.createIssue(payload);
       setIssues([createdPin, ...issues]);
       setMapCenter([createdPin.lat || payload.lat, createdPin.lng || payload.lng]);
       setSelectedPin(createdPin);
       setIsModalOpen(false);
+      setBypassedDuplicate(false);
       toast.success('📌 Pin dropped successfully!');
       
       // Reset Form
@@ -284,12 +319,33 @@ const Home = () => {
         severity: 'Medium',
         lat: mapCenter[0].toFixed(5),
         lng: mapCenter[1].toFixed(5),
-        imageUrl: ''
+        imageUrl: '',
       });
     } catch (err) {
-      toast.error('Failed to create pin: ' + err.message);
+      if (err.duplicate) {
+        toast.error(
+          <div>
+            <b>Similar Issue Nearby</b>
+            <p>A report for "{err.duplicate.title}" already exists within 500m.</p>
+          </div>
+        );
+      } else {
+        toast.error(err.message || 'Failed to create pin.');
+      }
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleFetchSentiment = async (issueId) => {
+    setIsFetchingSentiment(true);
+    try {
+      const data = await issueService.getSentiment(issueId);
+      setSentimentData(prev => ({ ...prev, [issueId]: data }));
+    } catch (err) {
+      toast.error(err.message || 'Failed to load sentiment');
+    } finally {
+      setIsFetchingSentiment(false);
     }
   };
 
@@ -365,7 +421,33 @@ const Home = () => {
                 
                 {selectedPin?._id === issue._id && (
                   <div className="issue-comments" style={{ marginTop: '15px', borderTop: '1px solid #e2e8f0', paddingTop: '10px' }}>
-                    <h4 style={{ margin: '0 0 10px 0' }}>Comments</h4>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                      <h4 style={{ margin: 0 }}>Comments</h4>
+                      {issue.comments?.length >= 3 && !sentimentData[issue._id || issue.id] && (
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); handleFetchSentiment(issue._id || issue.id); }}
+                          disabled={isFetchingSentiment}
+                          style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '12px', background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', cursor: 'pointer' }}
+                        >
+                          {isFetchingSentiment ? '🤖 Analyzing...' : '🤖 AI Sentiment'}
+                        </button>
+                      )}
+                    </div>
+
+                    {sentimentData[issue._id || issue.id] && (
+                      <div style={{ padding: '8px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', marginBottom: '10px', fontSize: '0.85rem' }}>
+                        <strong>🤖 Community Sentiment: </strong> 
+                        <span style={{ 
+                          color: sentimentData[issue._id || issue.id].sentiment === 'positive' ? '#16a34a' : 
+                                sentimentData[issue._id || issue.id].sentiment === 'negative' ? '#dc2626' : '#d97706',
+                          textTransform: 'capitalize', fontWeight: 'bold'
+                        }}>
+                          {sentimentData[issue._id || issue.id].sentiment}
+                        </span>
+                        <p style={{ margin: '4px 0 0', color: '#475569' }}>"{sentimentData[issue._id || issue.id].summary}"</p>
+                      </div>
+                    )}
+
                     <div style={{ maxHeight: '150px', overflowY: 'auto', marginBottom: '10px' }}>
                       {issue.comments?.length > 0 ? issue.comments.map(c => (
                         <div key={c.id} style={{ fontSize: '0.85rem', marginBottom: '8px', padding: '6px', background: '#f8fafc', borderRadius: '4px' }}>
@@ -446,12 +528,29 @@ const Home = () => {
                     {issue.imageUrl && (
                       <img src={issue.imageUrl} alt={issue.title} className="popup-image" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }} />
                     )}
-                    <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
-                      {issue.status}
-                    </span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
+                        {issue.status}
+                      </span>
+                      {issue.aiPriorityScore && (
+                        <span style={{ 
+                          fontSize: '0.75rem', fontWeight: 'bold', padding: '2px 6px', borderRadius: '4px',
+                          background: issue.aiPriorityScore >= 7 ? '#fef2f2' : issue.aiPriorityScore <= 3 ? '#f1f5f9' : '#fffbeb',
+                          color: issue.aiPriorityScore >= 7 ? '#dc2626' : issue.aiPriorityScore <= 3 ? '#64748b' : '#d97706',
+                          border: `1px solid ${issue.aiPriorityScore >= 7 ? '#fca5a5' : issue.aiPriorityScore <= 3 ? '#cbd5e1' : '#fcd34d'}`
+                        }}>
+                          🧠 Score: {issue.aiPriorityScore}/10
+                        </span>
+                      )}
+                    </div>
                     <h4 style={{ margin: '6px 0' }}>{issue.title}</h4>
                     <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Severity:</strong> <span style={{ color: getSeverityColor(issue.severity), fontWeight: 'bold' }}>{issue.severity}</span></p>
                     <p style={{ fontSize: '0.85rem', margin: '2px 0' }}><strong>Category:</strong> {issue.category}</p>
+                    {issue.aiDepartment && (
+                      <p style={{ fontSize: '0.85rem', margin: '2px 0', color: '#0f172a', fontWeight: '500' }}>
+                        🏢 Routed: {issue.aiDepartment}
+                      </p>
+                    )}
                   </div>
                 </Popup>
               </Marker>

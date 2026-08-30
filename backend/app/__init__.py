@@ -87,7 +87,11 @@ def create_app():
         if not mongodb_uri:
             raise RuntimeError('MONGODB_URI is not configured')
 
-        client = MongoClient(mongodb_uri, serverSelectionTimeoutMS=5000, tlsCAFile=certifi.where())
+        client_kwargs = {'serverSelectionTimeoutMS': 5000}
+        if mongodb_uri.startswith('mongodb+srv://') or 'tls=true' in mongodb_uri.lower() or 'ssl=true' in mongodb_uri.lower():
+            client_kwargs['tlsCAFile'] = certifi.where()
+
+        client = MongoClient(mongodb_uri, **client_kwargs)
         client.admin.command('ping')
         database_name = mongodb_uri.split('/')[-1].split('?')[0] or 'eco_tracker'
         app.db = client[database_name]

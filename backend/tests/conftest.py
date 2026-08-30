@@ -120,7 +120,9 @@ def client(monkeypatch):
     monkeypatch.syspath_prepend(str(backend_root))
     monkeypatch.setattr(pymongo, 'MongoClient', FakeMongoClient)
     monkeypatch.setenv('JWT_SECRET_KEY', 'test-secret-for-automated-tests-only')
-    module_path = Path(__file__).parents[1] / 'app.py'
+    module_path = Path(__file__).parents[1] / 'run.py'
+    if not module_path.exists():
+        module_path = Path(__file__).parents[1] / 'app.py'
     spec = importlib.util.spec_from_file_location('ecotracker_entrypoint', module_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
