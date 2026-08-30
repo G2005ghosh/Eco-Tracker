@@ -144,22 +144,36 @@ const Home = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState('');
 
-  // Voice Reporting Handler
+  // Voice Reporting Handler — works on Android Chrome & iOS Safari
   const handleVoiceRecord = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast.error("Your browser doesn't support Voice Reporting.");
+      toast.error('Voice Reporting requires Chrome on Android or Safari on iOS.');
       return;
     }
 
+    // Request microphone permission explicitly first for Android
+    if (navigator.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(() => startRecognition(SpeechRecognition))
+        .catch(() => toast.error('🎙️ Mic access denied. Please allow microphone permission in your browser settings.'));
+    } else {
+      startRecognition(SpeechRecognition);
+    }
+  };
+
+  const startRecognition = (SpeechRecognition) => {
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-US'; // Or dynamically set based on navigator.language
+    // Use the device's system language for best multilingual accuracy
+    recognition.lang = navigator.language || 'en-US';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
+    // continuous = false so it auto-stops after a sentence (better UX on mobile)
+    recognition.continuous = false;
 
     recognition.onstart = () => {
       setIsRecording(true);
-      toast('🎙️ Listening... Speak your issue.', { duration: 4000 });
+      toast(`🎙️ Listening in ${recognition.lang}... Speak now!`, { duration: 5000 });
     };
 
     recognition.onresult = async (event) => {
@@ -176,20 +190,23 @@ const Home = () => {
         }));
         toast.success('✨ Details auto-filled by AI!', { id: tid });
       } catch (e) {
-        toast.error('AI failed to parse the voice report.', { id: tid });
-        // Fallback: just use transcript as title
+        toast.error('AI parse failed — using transcript as title.', { id: tid });
         setNewPin(prev => ({ ...prev, title: transcript.slice(0, 60) }));
       }
     };
 
     recognition.onerror = (e) => {
-      toast.error('Voice recording error: ' + e.error);
       setIsRecording(false);
+      if (e.error === 'not-allowed') {
+        toast.error('🎙️ Microphone blocked. Enable mic access in browser settings.');
+      } else if (e.error === 'network') {
+        toast.error('🎙️ Network error. Voice recognition needs internet.');
+      } else {
+        toast.error('Voice error: ' + e.error);
+      }
     };
 
-    recognition.onend = () => {
-      setIsRecording(false);
-    };
+    recognition.onend = () => setIsRecording(false);
 
     recognition.start();
   };
@@ -853,13 +870,20 @@ const Home = () => {
 
               <div style={{ marginBottom: '12px' }}>
                 <label>Add Incident Photo (Optional)</label>
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
                   <button 
                     type="button" 
                     onClick={() => { setPhotoInputType('file'); setNewPin({ ...newPin, imageUrl: '' }); }}
                     style={{ padding: '4px 12px', fontSize: '0.8rem', borderRadius: '6px', border: '1px solid #cbd5e1', background: photoInputType === 'file' ? '#2563eb' : '#f8fafc', color: photoInputType === 'file' ? '#fff' : '#334155', cursor: 'pointer' }}
                   >
                     📁 Upload File
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => { setPhotoInputType('camera'); setNewPin({ ...newPin, imageUrl: '' }); }}
+                    style={{ padding: '4px 12px', fontSize: '0.8rem', borderRadius: '6px', border: '1px solid #cbd5e1', background: photoInputType === 'camera' ? '#059669' : '#f8fafc', color: photoInputType === 'camera' ? '#fff' : '#334155', cursor: 'pointer' }}
+                  >
+                    📷 Camera
                   </button>
                   <button 
                     type="button" 
@@ -871,7 +895,15 @@ const Home = () => {
                 </div>
 
                 {photoInputType === 'file' ? (
-                  <input type="file" accept="image/*" onChange={handleFileUpload} style={{ fontSize: '0.85rem' }} />
+                  <input type="file" accept="image/*" onChange={handleFileUpload} style={{ fontSize: '0.85rem', width: '100%' }} />
+                ) : photoInputType === 'camera' ? (
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    capture="environment"
+                    onChange={handleFileUpload} 
+                    style={{ fontSize: '0.85rem', width: '100%' }} 
+                  />
                 ) : (
                   <input 
                     type="url" 
