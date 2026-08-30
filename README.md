@@ -1,196 +1,265 @@
-# 🌍 EcoTracker
+# 🌱 EcoTracker — Next-Gen Smart City Environmental & Civic Intelligence Platform
 
-EcoTracker is a modern Smart City portal that enables citizens to report local environmental and infrastructure issues. The application features an interactive map, community gamification, AI-powered image analysis, and a robust admin dashboard for civic management.
+<div align="center">
 
-## ✨ Key Features
+[![React](https://img.shields.io/badge/Frontend-React%2018%20%7C%20Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
+[![Python](https://img.shields.io/badge/Backend-Python%203.11%20%7C%20Flask-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://flask.palletsprojects.com/)
+[![MongoDB](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Docker](https://img.shields.io/badge/Container-Docker%20%7C%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Ollama](https://img.shields.io/badge/Local%20AI-Ollama%20%7C%20LLaVA-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.ai/)
+[![Cloudinary](https://img.shields.io/badge/Media-Cloudinary%20CDN-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
 
-### 👨‍💻 For Citizens
-- **Interactive Map Portal:** View, upvote, and comment on issues reported by others in your community.
-- **Issue Reporting:** Drop pins directly on the map to report Waste, Infrastructure, Water, or Public Property issues.
-- **AI Auto-Categorization:** Upload a photo of the incident, and our local AI model (LLaVA) will automatically categorize it and assess its severity.
-- **Gamification & Leaderboard:** Earn points and badges for reporting and resolving issues. Compete on the community leaderboard.
-- **PWA Support:** Install the app on your mobile device for a native-like experience.
-- **Persistent Sessions:** Seamlessly refresh or open new tabs without losing your authenticated session.
+<p align="center">
+  <strong>An AI-powered civic reporting, environmental tracking, and autonomous municipal dispatch ecosystem.</strong><br />
+  Enabling real-time citizen-to-government collaboration through GIS mapping, multi-modal vision AI, predictive hazard models, and live IoT telemetry.
+</p>
 
-### 🛡️ For Administrators
-- **Admin Dashboard:** Get a bird's-eye view of all reports with rich, interactive charts and analytics.
-- **Issue Management:** Update the status of reports, add resolution notes, and notify citizens.
-- **User Management:** Monitor active users and suspend accounts if necessary.
-- **Data Export:** Export issue reports to CSV for external processing and record-keeping.
-- **Automated Email Alerts:** (Configurable via SMTP) Notify reporters automatically when their issue's status is updated.
-
-### 🤖 Autonomous AI Suite
-- **📸 AI Before & After Verifier:** Automatically compares the original issue photo with the cleanup photo when marking an issue "Resolved", generating a cleanup quality score (via LLaVA).
-- **🛡️ Auto-Cluster & Ticket Consolidation:** Detects if multiple users report the same issue in the same area and merges them into a single Master Ticket to prevent duplicates.
-- **⚡ Zero-Touch Municipal Work Order Generator:** AI automatically generates a printable municipal dispatch sheet containing recommended crew size, contractor type, equipment, and safety hazards.
-- **⏰ Autonomous SLA Watchdog:** A background scanner automatically escalates issues to "Critical" priority if they breach their resolution timeframe SLA.
-- **💬 AI Civic Auto-Responder:** An official AI bot automatically answers citizens' questions in the comments section based on the current issue status.
-- **🗺️ Predictive Hazard Forecasting:** Projects a glowing heat map on the main portal, predicting future potential hazards based on current report trends.
-- **🎙️ Multilingual Voice-to-Text Reporting:** Uses browser-native SpeechRecognition to instantly transcribe voice reports in any language, passing the transcript to the AI to auto-populate the report form.
-- **🚚 AI Route Optimization for Cleanup Crews:** Calculates the most efficient driving path between all open actionable issues using Haversine distances and a Greedy TSP algorithm, generating an interactive route map.
-- **📡 Simulated IoT Sensor Integration:** Fetches simulated real-time smart city telemetry (Air Quality, Water Pressure, Noise, Drainage) and renders color-coded, pulsing nodes on the Leaflet map.
-- **💰 AI Budget & Cost Estimator:** The AI acts as a municipal accountant, calculating estimated maintenance costs and labor budgets for every Work Order, which roll up into a live YTD Financial module on the admin dashboard.
-
-### 📱 100% Mobile & Android Ready
-All features (including the AI Suite) are fully responsive and optimized for mobile devices, including small Android phones. 
-- **Voice Reporting:** Uses native Android/iOS microphone dialogs and automatically detects the device's system language for multilingual support. *(Note: Voice reporting requires an HTTPS connection in production).*
-- **Camera Integration:** Tap the new 📷 Camera button to instantly open your phone's rear camera to capture and auto-categorize an issue on the go.
-- **Responsive Overlays:** The Route Optimizer slides up as a native-feeling bottom sheet, and map overlays dynamically adapt to small screens.
-
-## 🛠️ Tech Stack
-
-- **Frontend:** React 18, Vite, React Router, Leaflet (Maps), Recharts, HTML5 Canvas (Particle animations).
-- **Backend:** Python, Flask, PyMongo, JWT Auth, Flask-Limiter, Werkzeug.
-- **Database:** MongoDB Atlas.
-- **AI Integration:** Ollama (running the `llava` vision model locally for private image analysis).
+</div>
 
 ---
 
-## 🚀 Local Development Setup
+## 📸 Visual Showcase
 
-### 1. Prerequisites
-- **Node.js** (v16+)
-- **Python** (3.9+)
-- **MongoDB Atlas** account (or local MongoDB)
-- **Ollama** installed locally (if you wish to use the AI Image Analysis feature)
+<div align="center">
 
-### 2. Backend Setup
-Navigate to the `backend` directory and set up your environment:
+### 🗺️ Live GIS Map Portal & Hotspot Intelligence
+*Explore live community issues, IoT telemetry nodes, and AI-predicted hazard zones in real time.*
+<br/><br/>
+<img src="./docs/screenshots/map-portal.png" alt="EcoTracker Live Map Portal" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
 
-```powershell
+<br/><br/>
+
+### 📍 Multi-Modal Issue Reporting (Voice, GPS & AI Vision)
+*Instant incident submission with automatic GPS geocoding, voice-to-text dictation, and Cloudinary media upload.*
+<br/><br/>
+<img src="./docs/screenshots/report-modal.png" alt="EcoTracker Incident Dropper Modal" width="60%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+
+<br/><br/>
+
+### 🏛️ Executive Admin Command Center & District Operations
+*Scheme-wise categorization, real-time workload queue, auto-escalation alerts, and AI-calculated maintenance budget projections.*
+<br/><br/>
+<img src="./docs/screenshots/admin-dashboard.png" alt="EcoTracker Admin Command Center" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+
+<br/><br/>
+
+### 📋 Citizen Report Tracking & Badges Dashboard
+*Personalized tracking dashboard with dynamic status filters, real-time resolution timeline updates, and milestone achievement badges.*
+<br/><br/>
+<img src="./docs/screenshots/my-reports.png" alt="EcoTracker My Submitted Reports & Badges" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+
+<br/><br/>
+
+### 🏆 Community Gamification & Real-Time Leaderboard
+*Civic engagement leaderboard with points calculations (reports, upvotes, comments), dynamic rank tiers, and top-contributor podium.*
+<br/><br/>
+<img src="./docs/screenshots/leaderboard.png" alt="EcoTracker Community Leaderboard & Podium" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+
+</div>
+
+---
+
+## 🌟 Core Pillars & Key Features
+
+### 👨‍💻 1. Citizen Engagement & Reporting Portal
+- **Interactive OpenStreetMap (Leaflet):** Real-time spatial visualization of community incidents categorized by *Waste*, *Infrastructure*, *Water*, *Public Property*, and *Other*.
+- **Multimodal Issue Submission:**
+  - **Camera / Photo Capture:** Upload direct evidence seamlessly stored on Cloudinary with automatic optimization.
+  - **🎙️ Voice Dictation:** Integrated browser Speech-to-Text for effortless hands-free incident reporting.
+  - **GPS Geolocation:** One-click instant coordinate lock (`navigator.geolocation`) with interactive pin adjustments.
+- **Community Interaction:** Upvote critical neighborhood issues, post verified updates, and follow ongoing ticket progress.
+- **Personal Dashboard (`/my-reports`):** Live tracking of submitted issues, status history timelines, and municipal feedback.
+- **🏆 Community Gamification & Leaderboard (`/leaderboard`):** Dynamic points allocation (reports, upvotes, comments), rank badges (*Champion*, *Expert*, *Advanced*), and top-tier podium rankings.
+
+---
+
+### 🛡️ 2. Executive Municipal Command Center
+- **District Analytics & Operations:** Live metrics tracking open, in-progress, and resolved complaints across administrative schemes.
+- **Autonomous SLA Watchdog:** Auto-detects tickets breaching regulatory resolution timeframes and auto-escalates severity to **CRITICAL**.
+- **Autonomous Municipal Work Order Dispatcher:** Generates standardized, printable work orders detailing required equipment, crew size, safety protocols, and budget allocations.
+- **Vehicle Route Optimizer (Greedy TSP):** Calculates the most fuel-efficient transit route connecting active open issues for municipal response trucks.
+- **User Governance:** Role-Based Access Control (RBAC), permission elevation, and suspicious activity suspension.
+- **Data Exporting:** One-click CSV reports generation for external auditing and council reporting.
+
+---
+
+### 🤖 3. Autonomous AI & Sensor Intelligence Suite
+- **📸 LLaVA Visual Auto-Categorization:** Evaluates uploaded evidence photos to determine the hazard category and priority level autonomously.
+- **🔍 AI Before & After Verification:** Evaluates post-cleanup evidence against initial reports to assign an objective resolution score before closing tickets.
+- **🔮 Predictive Hazard Forecasting:** Projects glowing geospatial risk circles predicting impending environmental risks based on historical clustering.
+- **📡 Simulated Smart City IoT Sensor Stream:** Live simulated telemetry nodes on the map monitoring Air Quality Index (AQI), Water Pipeline Pressure, Acoustic Noise, and Drainage levels.
+- **💰 AI Maintenance Budget Forecaster:** Aggregates real-time estimated repair costs and contractor allocations into a Year-To-Date (YTD) municipal fiscal overview.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+graph TD
+    subgraph "Client Layer (React 18 + Vite)"
+        A[Citizen Web & Mobile PWA]
+        B[Admin Command Dashboard]
+    end
+
+    subgraph "Gateway & Application Tier"
+        C[Nginx Reverse Proxy / Static Host]
+        D[Flask REST API + Gunicorn]
+        E[JWT Auth & RBAC Security Layer]
+    end
+
+    subgraph "AI & Storage Services"
+        F[(MongoDB Atlas Cluster)]
+        G[Cloudinary Media CDN]
+        H[Local / Remote Ollama LLaVA AI]
+    end
+
+    A -->|HTTPS / REST| C
+    B -->|HTTPS / REST| C
+    C -->|Reverse Proxy /api| D
+    D --> E
+    E --> F
+    D -->|Media Uploads| G
+    D -->|Inference Requests| H
+```
+
+---
+
+## 🛠️ Technology Stack
+
+| Domain | Technology | Description |
+|---|---|---|
+| **Frontend Framework** | React 18 + Vite | Lightning-fast component rendering with modern build toolchain |
+| **Geospatial & Mapping** | Leaflet + React-Leaflet | Open-source interactive map rendering and spatial telemetry layers |
+| **Styling & UI** | Pure Modern CSS + Lucide Icons | Responsive glassmorphic UI, high-contrast dark/light accents |
+| **Backend Runtime** | Python 3.11 + Flask | Lightweight, secure RESTful microservice architecture |
+| **Production WSGI** | Gunicorn | Multi-worker concurrent HTTP process manager |
+| **Database** | MongoDB Atlas | Cloud-hosted NoSQL cluster with geo-spatial indexing capabilities |
+| **Vision & Language AI** | Ollama (`llava` model) | Private, local-first multimodal vision and natural language models |
+| **Cloud Storage** | Cloudinary API | Automated image optimization, resizing, and global CDN delivery |
+| **Containerization** | Docker & Docker Compose | Containerized multi-service development and production deployment |
+
+---
+
+## 🚀 Quickstart & Installation
+
+### Option A: 🐳 Docker Compose (Recommended)
+
+Run the entire full-stack ecosystem with a single command:
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/G2005ghosh/Eco-Tracker.git
+   cd Eco-Tracker
+   ```
+
+2. **Configure Backend Environment:**
+   Create or edit `backend/.env`:
+   ```env
+   PORT=5000
+   MONGODB_URI=your_mongodb_atlas_connection_string
+   JWT_SECRET_KEY=your_super_secret_jwt_key
+   CLIENT_ORIGIN=http://localhost:3000,http://localhost:5173
+
+   # Cloudinary Media Configuration
+   CLOUDINARY_CLOUD_NAME=your_cloud_name
+   CLOUDINARY_API_KEY=your_api_key
+   CLOUDINARY_API_SECRET=your_api_secret
+
+   # Ollama AI Configuration
+   OLLAMA_URL=http://host.docker.internal:11434/api/generate
+   OLLAMA_MODEL=llava
+   ```
+
+3. **Launch Containers:**
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. **Access the Portals:**
+   - 🌐 **Citizen Portal & Map:** [http://localhost:3000](http://localhost:3000)
+   - ⚙️ **Backend API Server:** [http://localhost:5000](http://localhost:5000)
+
+---
+
+### Option B: 💻 Manual Local Setup
+
+#### 1. Backend Setup
+```bash
 cd backend
 python -m venv venv
+
+# Windows:
 .\venv\Scripts\activate
+# macOS / Linux:
+# source venv/bin/activate
+
 pip install -r requirements.txt
+python run.py
 ```
 
-Create a `.env` file in the `backend` directory:
-```env
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET_KEY=your_super_secret_jwt_key
-PORT=5000
-```
-
-Start the Flask server:
-```powershell
-.\venv\Scripts\python.exe run.py
-```
-
-### 3. Frontend Setup
-Open a new terminal, navigate to the `frontend` directory:
-
-```powershell
+#### 2. Frontend Setup
+```bash
 cd frontend
 npm install
-```
-
-Create a `.env` file in the `frontend` directory:
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the Vite dev server:
-```powershell
 npm run dev
 ```
 
-### 4. AI Setup (Optional)
-To enable the "Auto-Categorize with AI" button, ensure Ollama is installed on your machine, and download the LLaVA vision model:
-
+#### 3. Optional: Ollama Vision Model
 ```bash
-ollama pull llava
-```
-The Flask backend will automatically route image analysis requests to your local Ollama instance at `http://localhost:11434`.
-
----
-
-## ☁️ Deployment (Render.com)
-
-EcoTracker is 100% configured to be deployed on [Render](https://render.com) for both the Frontend and Backend. Render handles monorepos seamlessly, allowing you to deploy both services from the exact same GitHub repository.
-
-### Step 1: Deploy the Backend (Web Service)
-1. In your Render Dashboard, click **New +** > **Web Service**.
-2. Connect your GitHub repository.
-3. Configure the service:
-   * **Name:** `ecotracker-api` (or similar)
-   * **Root Directory:** `backend`
-   * **Environment:** `Python`
-   * **Build Command:** `pip install -r requirements.txt`
-   * **Start Command:** `gunicorn -w 2 -b 0.0.0.0:$PORT run:app`
-4. Add these **Environment Variables**:
-   * `MONGODB_URI` = `your_atlas_connection_string`
-   * `JWT_SECRET_KEY` = `generate_a_long_random_string`
-   * `CLIENT_ORIGIN` = *(Leave blank for now, you will update this in Step 3)*
-5. Click **Create Web Service**. Wait for it to deploy and copy the backend URL (e.g., `https://ecotracker-api.onrender.com`).
-
-### Step 2: Deploy the Frontend (Static Site)
-1. In your Render Dashboard, click **New +** > **Static Site**.
-2. Connect the same GitHub repository.
-3. Configure the service:
-   * **Name:** `ecotracker-web` (or similar)
-   * **Root Directory:** `frontend`
-   * **Build Command:** `npm install --legacy-peer-deps && npm run build`
-   * **Publish Directory:** `dist`
-4. Add these **Environment Variables**:
-   * `VITE_API_URL` = `https://ecotracker-api.onrender.com/api` *(Use the URL from Step 1 + /api)*
-   * `NPM_CONFIG_LEGACY_PEER_DEPS` = `true` *(Critical to fix Leaflet map dependency conflicts during Render's auto-install)*
-5. **Important for React Router:** Go to the "Redirects/Rewrites" tab of your Static Site settings in Render and add a rule:
-   * Source: `/*`
-   * Destination: `/index.html`
-   * Action: `Rewrite`
-6. Click **Create Static Site**. Wait for it to deploy and copy the frontend URL (e.g., `https://ecotracker-web.onrender.com`).
-
-### Step 3: Link Them Together (CORS)
-1. Go back to your **Backend Web Service** settings in Render.
-2. Under Environment Variables, update `CLIENT_ORIGIN` to your exact Frontend URL (e.g., `https://ecotracker-web.onrender.com`).
-3. Render will automatically redeploy the backend with the correct CORS permissions. You're done!
-
-> **Note on AI Features in Production:** The AI Auto-Categorization feature relies on a local GPU running Ollama. On Render's free tier, this is disabled gracefully. Users will see a polite message that the AI feature is offline in production, but all manual reporting features will continue to work perfectly.
-
----
-
-## 🔒 Authentication Flow
-The application uses JSON Web Tokens (JWT) for authentication. 
-Tokens are securely stored in the browser's `localStorage`, allowing users to maintain their session across multiple tabs and page refreshes. Role-based access control (RBAC) ensures that only users with the `admin` role can access the `/admin` portal and admin API routes.
-
-## 🧪 Testing
-
-Run backend tests using `pytest`:
-```powershell
-cd backend
-.\venv\Scripts\python.exe -m pytest
-```
-
-Run frontend verification and production build tests:
-```powershell
-cd frontend
-npm test
+ollama run llava
 ```
 
 ---
 
-## 🐳 Running with Docker
+## 🔑 Default Administrator Seed Account
 
-EcoTracker is containerized and ready to run with a single command via Docker Compose.
-
-### 1. Prerequisites
-- Docker Desktop installed and running
-- Ollama running on your host machine (for local AI features)
-
-### 2. Start the Application
-From the root directory, run:
+To populate or reset the initial Superadmin profile in MongoDB:
 
 ```bash
-docker compose up -d
+# Inside the backend environment:
+python seed_admin.py
 ```
 
-This will spin up:
-- **Frontend Container (`ecotracker-frontend`):** High-performance Nginx web server on `http://localhost:3000`
-- **Backend Container (`ecotracker-backend`):** Python Flask API server with Gunicorn on `http://localhost:5000`
-- **Host AI Bridge:** Automatically routes AI queries from inside the Docker container to your host machine's Ollama instance at `http://host.docker.internal:11434`
+- **Email:** `admin@ecotracker.com`
+- **Password:** `admin@123`
+- **Role:** `admin` *(Grants instant access to `/admin` Command Center)*
 
-### 3. Stop Containers
-```bash
-docker compose down
-```
+---
 
+## 📡 Key REST API Endpoints
+
+### 🔐 Authentication & Accounts
+- `POST /api/auth/register` — Create citizen account
+- `POST /api/auth/login` — Authenticate and retrieve JWT token
+
+### 📍 Incident Reporting
+- `GET /api/issues` — Retrieve all active community reports
+- `POST /api/issues` — File a new environmental report
+- `POST /api/issues/upload-image` — Upload evidence directly to Cloudinary
+- `POST /api/issues/parse-voice` — AI-assisted voice transcript parser
+- `GET /api/issues/leaderboard` — Community points and ranking board
+- `GET /api/issues/predictive-hazards` — AI forecasted risk clusters
+- `GET /api/issues/iot-sensors` — Real-time smart sensor readings
+
+### 🛡️ Municipal Operations
+- `GET /api/admin/users` — List registered users
+- `PATCH /api/admin/issues/:id/status` — Update issue status (Pending / In Progress / Resolved)
+- `POST /api/admin/run-sla-watchdog` — Trigger autonomous SLA scan
+- `GET /api/admin/work-order/:issueId` — Generate automated municipal work order
+
+---
+
+## 🔒 Security & Best Practices
+- **Strict Role-Based Access Control (RBAC):** Admin endpoints protected with `@admin_required` decorators.
+- **Zero Raw Credential Baking:** Complete decoupling via environment variables.
+- **Fail-Safe Cloudinary Fallbacks:** Automated fallback to local disk storage if cloud credentials are absent.
+- **Resilient Database Handshakes:** Automatic reconnect hooks on worker pool bootup to eliminate cold-start dropouts.
+
+---
+
+## 📄 License
+Distributed under the **MIT License**. See `LICENSE` for more information.
+
+<div align="center">
+  <sub>Built with ❤️ for sustainable, resilient, and responsive smart cities.</sub>
+</div>
