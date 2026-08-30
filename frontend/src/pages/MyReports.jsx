@@ -159,7 +159,6 @@ const MyReports = () => {
                             <div className="report-list-item" key={report._id || report.id} style={{ border: '1px solid #eee', borderRadius: '8px', padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <div>
                                     <h3 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#222' }}>{report.title || "Garbage Issue"}</h3>
-                                    <p style={{ margin: 0, fontSize: '15px', color: '#666' }}>{report.description || report.details || "No description provided."}</p>
                                     <span style={{ fontSize: '14px', color: '#999', marginTop: '6px', display: 'block' }}>
                                         Category: {report.category || 'Waste'} | Reported by: {report.reportedBy || report.userEmail || 'User'}
                                     </span>
