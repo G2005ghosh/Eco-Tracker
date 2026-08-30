@@ -74,11 +74,11 @@ def parse_timestamp(value):
 def validate_image_reference(image_url):
     if not image_url:
         return True
-    if not isinstance(image_url, str) or len(image_url) > 2048:
+    if not isinstance(image_url, str):
         return False
 
     parsed = urlparse(image_url)
-    return parsed.scheme in {'http', 'https'} and bool(parsed.netloc) and len(image_url) <= 2048
+    return parsed.scheme in {'http', 'https', 'data'} and len(image_url) <= 5 * 1024 * 1024 # Relaxed length limit for base64 (5MB)
 
 
 def detect_image_extension(file_stream):

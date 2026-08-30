@@ -277,8 +277,8 @@ const Home = () => {
     ? issues 
     : issues.filter(issue => issue.status === activeFilter);
 
-  // File upload to base64 converter
-  const handleFileUpload = (e) => {
+  // File upload to Cloudinary via backend API
+  const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
@@ -291,12 +291,16 @@ const Home = () => {
         e.target.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewPin(prev => ({ ...prev, imageUrl: reader.result }));
-        toast.success('Image attached successfully!');
-      };
-      reader.readAsDataURL(file);
+      
+      const toastId = toast.loading('Uploading image to cloud...');
+      try {
+        const uploadedUrl = await issueService.uploadImage(file);
+        setNewPin(prev => ({ ...prev, imageUrl: uploadedUrl }));
+        toast.success('Image attached successfully!', { id: toastId });
+      } catch (err) {
+        toast.error('Failed to upload image. Please try again.', { id: toastId });
+      }
+      e.target.value = '';
     }
   };
 
