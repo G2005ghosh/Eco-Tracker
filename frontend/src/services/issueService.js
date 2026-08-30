@@ -223,6 +223,31 @@ const getIoTSensors = async () => {
     return response.json();
 };
 
+export const getLeaderboard = async () => {
+    const response = await fetch(`${API_URL}/leaderboard`, {
+        headers: { ...getAuthHeader() }
+    });
+    if (!response.ok) {
+        throw new Error('Failed to fetch leaderboard');
+    }
+    return await response.json();
+};
+
+export const analyzeImage = async (imageUrl) => {
+    const response = await fetch(`${API_URL}/ai-analyze`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+        },
+        body: JSON.stringify({ imageUrl })
+    });
+    if (!response.ok) {
+        throw new Error('Failed to analyze image');
+    }
+    return await response.json();
+};
+
 // Named Export Object
 export const issueService = {
     getAllIssues,
@@ -254,30 +279,4 @@ export const issueService = {
 
 // Default Export Object
 export default issueService;
-
-export const getLeaderboard = async () => {
-    const response = await fetch(`${API_URL}/leaderboard`, {
-        headers: { ...getAuthHeader() }
-    });
-    if (!response.ok) {
-        throw new Error('Failed to fetch leaderboard');
-    }
-    return await response.json();
-};
-
-
-export const analyzeImage = async (imageUrl) => {
-    const response = await fetch(`${API_URL}/ai-analyze`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            ...getAuthHeader()
-        },
-        body: JSON.stringify({ imageUrl })
-    });
-    if (!response.ok) {
-        throw new Error('Failed to analyze image');
-    }
-    return await response.json();
-};
 
