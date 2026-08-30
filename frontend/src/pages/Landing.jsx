@@ -126,6 +126,11 @@ const Landing = () => {
     navigate(isAdmin ? '/admin' : '/home');
   };
 
+  const handlePortalAccess = () => {
+    if (!user) return navigate('/login');
+    navigate('/home');
+  };
+
   // ── Color Palette ────────────────────────────────────────────────
   const navy   = '#1e3a8a';
   const slate  = '#475569';
@@ -195,7 +200,7 @@ const Landing = () => {
             </p>
 
             <div style={{ marginBottom: '40px' }}>
-              <CommandBar onAction={handleAccess} />
+              <CommandBar onAction={handlePortalAccess} />
             </div>
 
             <div className="landing-hero-btns" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -349,7 +354,7 @@ const Landing = () => {
           <div className="landing-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             {depts.map(dept => (
               <div key={dept.name}
-                onClick={handleAccess}
+                onClick={handlePortalAccess}
                 title="Click to explore and report cases in this division"
                 style={{
                   background: '#fff', borderRadius: '8px', padding: '32px 24px',
