@@ -56,6 +56,19 @@ const Register = () => {
 
   const strength = getStrength(password);
 
+  const calculateProgress = () => {
+    let p = 0;
+    if (name.trim().length >= 2) p += 25;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) p += 25;
+    if (step === 2) {
+      if (password.length >= 8) p += 25;
+      if (/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(password)) p += 25;
+    }
+    return p;
+  };
+
+  const progressPercent = calculateProgress();
+
   const handleStep1 = (e) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
@@ -183,10 +196,10 @@ const Register = () => {
                   <span style={{ fontSize: '13px', fontWeight: '700', color: navy, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Step {step} of 2 — {step === 1 ? 'Personal Information' : 'Account Security'}
                   </span>
-                  <span style={{ fontSize: '13px', color: slate, fontWeight: '600' }}>{step === 1 ? '50%' : '100%'}</span>
+                  <span style={{ fontSize: '13px', color: emerald, fontWeight: '700' }}>{progressPercent}%</span>
                 </div>
                 <div style={{ background: '#e2e8f0', borderRadius: '999px', height: '7px', overflow: 'hidden' }}>
-                  <div style={{ width: step === 1 ? '50%' : '100%', height: '100%', background: `linear-gradient(90deg, ${navy}, ${emerald})`, borderRadius: '999px', transition: 'width 0.4s ease' }} />
+                  <div style={{ width: `${progressPercent}%`, height: '100%', background: `linear-gradient(90deg, ${navy}, ${emerald})`, borderRadius: '999px', transition: 'width 0.4s ease' }} />
                 </div>
               </div>
 
