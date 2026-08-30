@@ -556,7 +556,11 @@ const Home = () => {
               >
                 {issue.imageUrl && (
                   <div className="issue-card-image">
-                    <img src={issue.imageUrl} alt={issue.title} />
+                    <img
+                      src={issue.imageUrl}
+                      alt={issue.title}
+                      onError={e => { e.currentTarget.parentElement.style.display = 'none'; }}
+                    />
                   </div>
                 )}
                 <div className="issue-card-header">
@@ -763,7 +767,13 @@ const Home = () => {
                 <Popup>
                   <div className="map-popup-content">
                     {issue.imageUrl && (
-                      <img src={issue.imageUrl} alt={issue.title} className="popup-image" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }} />
+                      <img
+                        src={issue.imageUrl}
+                        alt={issue.title}
+                        className="popup-image"
+                        style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }}
+                        onError={e => { e.currentTarget.style.display = 'none'; }}
+                      />
                     )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span className={`status-badge ${issue.status?.toLowerCase().replace(' ', '-')}`}>
