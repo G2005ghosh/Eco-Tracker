@@ -2670,6 +2670,107 @@ textarea:focus-visible {
   .leaflet-popup-content-wrapper {
     max-width: 260px;
   }
+
+  /* ── Map overlay: stack buttons vertically, hide labels ── */
+  .map-search-overlay {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .map-search-overlay button {
+    font-size: 0.75rem !important;
+    padding: 7px 10px !important;
+    white-space: nowrap;
+  }
+
+  /* ── New Pin modal: full-screen on mobile ── */
+  .modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh;
+    border-radius: 0 !important;
+    overflow-y: auto;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-form {
+    flex: 1;
+  }
+
+  /* ── Voice record button: bigger touch target on mobile ── */
+  .modal-content button[title="Speak to auto-fill report"] {
+    min-width: 52px !important;
+    font-size: 1.4rem !important;
+  }
+
+  /* ── Admin Dashboard route optimizer modal ── */
+  .route-optimizer-modal {
+    height: 95dvh !important;
+    width: 98% !important;
+    padding: 1rem !important;
+  }
+
+  /* ── Admin Dashboard budget card ── */
+  .budget-card-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ── Admin: work order modal grid ── */
+  .work-order-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   EXTRA SMALL SCREENS (Android phones ≤480px)
+   ========================================================================== */
+@media (max-width: 480px) {
+  /* Map overlay takes full width and shows icons only */
+  .map-search-overlay {
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    gap: 4px;
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+
+  .map-search-overlay button {
+    font-size: 0.7rem !important;
+    padding: 6px 8px !important;
+  }
+
+  /* Hide long button labels on tiny screens, keep just the emoji */
+  .btn-locate-me { font-size: 0.78rem; }
+
+  /* Sidebar takes less height on small screens */
+  .home-sidebar {
+    height: 40% !important;
+    padding: 0.5rem !important;
+  }
+
+  .home-container .map-area {
+    height: 60% !important;
+  }
+
+  /* Popup text smaller */
+  .leaflet-popup-content {
+    font-size: 12px !important;
+    margin: 8px !important;
+  }
+
+  .leaflet-popup-content-wrapper {
+    max-width: 220px !important;
+  }
+
+  /* Voice mic button stays visible */
+  .modal-content button[title="Speak to auto-fill report"] {
+    min-width: 44px !important;
+    padding: 0 10px !important;
+  }
 }
 
 /* ==========================================

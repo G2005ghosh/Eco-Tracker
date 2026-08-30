@@ -441,7 +441,7 @@ const AdminDashboard = () => {
                     <div style={{fontSize:'36px', fontWeight:'900', color:'#0f172a'}}>${(resolved * 450 + inProg * 250).toLocaleString()}</div>
                     <div style={{fontSize:'13px', color:'#64748b', marginTop:'4px'}}>Total Estimated Maintenance Costs</div>
                   </div>
-                  <div style={{flex:2, display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'15px'}}>
+                  <div style={{flex:2, display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(120px, 1fr))', gap:'15px'}}>
                     <div style={{background:'#f8fafc', padding:'12px', borderRadius:'8px', borderLeft:'4px solid #3b82f6'}}>
                       <div style={{fontSize:'11px', color:'#64748b', fontWeight:'700', textTransform:'uppercase'}}>Waste & Sanitation</div>
                       <div style={{fontSize:'16px', fontWeight:'800', color:'#1e293b', marginTop:'4px'}}>${(resolved * 150).toLocaleString()}</div>
@@ -828,7 +828,7 @@ const AdminDashboard = () => {
               <button onClick={()=>setSelectedWorkOrder(null)} style={{background:'#f1f5f9',border:'none',borderRadius:'50%',width:'32px',height:'32px',cursor:'pointer',fontSize:'16px',fontWeight:'bold'}}>✕</button>
             </div>
 
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'14px',marginBottom:'20px'}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))',gap:'14px',marginBottom:'20px'}}>
               <div style={{background:'#f8fafc',padding:'12px',borderRadius:'10px',border:'1px solid #e2e8f0'}}>
                 <span style={{fontSize:'11px',color:'#64748b',fontWeight:'700',textTransform:'uppercase'}}>Assigned Contractor</span>
                 <div style={{fontWeight:'700',color:'#1e293b',marginTop:'2px'}}>{selectedWorkOrder.contractorType}</div>
@@ -885,9 +885,9 @@ const AdminDashboard = () => {
       {/* ── AI ROUTE OPTIMIZER MODAL ───────────── */}
       {isRouteModalOpen && (
         <div onClick={() => setIsRouteModalOpen(false)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.8)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.8)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 99999 }}>
           <div onClick={e => e.stopPropagation()}
-            style={{ background: '#fff', padding: '1.5rem', borderRadius: '16px', maxWidth: '800px', width: '95%', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: '1rem', height: '80vh' }}>
+            style={{ background: '#fff', padding: 'clamp(1rem, 4vw, 1.5rem)', borderRadius: '16px 16px 0 0', maxWidth: '800px', width: '100%', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: '1rem', height: '90dvh' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#0f172a' }}>🚚 AI Optimized Route</h3>
