@@ -340,3 +340,23 @@ def ai_predict_hazards(issues_summary):
         return result['forecast']
     return None
 
+
+# ──────────────────────────────────────────────
+# Feature 9: Voice-to-Text Parsing
+# ──────────────────────────────────────────────
+
+def ai_parse_voice_report(transcript):
+    """Extract structured report data from a raw voice transcript.
+
+    Returns dict ``{title, category, severity}`` or ``None``.
+    """
+    prompt = (
+        'You are an AI assistant processing citizen voice reports for a smart city app.\n'
+        f'The user said: "{transcript}"\n\n'
+        'Extract the key details and classify the report.\n'
+        'Return ONLY a JSON object exactly like this:\n'
+        '{"title": "<a concise 4-6 word title summarising the issue>", '
+        '"category": "<must be exactly one of: Waste, Infrastructure, Water, Public Property>", '
+        '"severity": "<must be exactly one of: Low, Medium, High, Critical>"}'
+    )
+    return _ask_ollama(prompt)

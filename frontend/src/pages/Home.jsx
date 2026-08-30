@@ -128,6 +128,60 @@ const Home = () => {
     }
   };
 
+  // Voice-to-Text State
+  const [isRecording, setIsRecording] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState('');
+
+  // Voice Reporting Handler
+  const handleVoiceRecord = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast.error("Your browser doesn't support Voice Reporting.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US'; // Or dynamically set based on navigator.language
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setIsRecording(true);
+      toast('🎙️ Listening... Speak your issue.', { duration: 4000 });
+    };
+
+    recognition.onresult = async (event) => {
+      const transcript = event.results[0][0].transcript;
+      setVoiceTranscript(transcript);
+      const tid = toast.loading('🤖 AI is extracting details...');
+      try {
+        const parsed = await issueService.parseVoiceReport(transcript);
+        setNewPin(prev => ({
+          ...prev,
+          title: parsed.title || transcript.slice(0, 50),
+          category: parsed.category || prev.category,
+          severity: parsed.severity || prev.severity
+        }));
+        toast.success('✨ Details auto-filled by AI!', { id: tid });
+      } catch (e) {
+        toast.error('AI failed to parse the voice report.', { id: tid });
+        // Fallback: just use transcript as title
+        setNewPin(prev => ({ ...prev, title: transcript.slice(0, 60) }));
+      }
+    };
+
+    recognition.onerror = (e) => {
+      toast.error('Voice recording error: ' + e.error);
+      setIsRecording(false);
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognition.start();
+  };
+
   const handleAnalyzeImage = async () => {
     if (!newPin.imageUrl) return;
     setIsAnalyzing(true);
@@ -710,14 +764,30 @@ const Home = () => {
             </div>
             
             <form onSubmit={handleCreatePin} className="modal-form">
-              <label>Issue Title</label>
-              <input 
-                type="text" 
-                placeholder="e.g., Overflowing Trash Bin" 
-                value={newPin.title || ''}
-                onChange={(e) => setNewPin({ ...newPin, title: e.target.value })}
-                required
-              />
+              <label>Issue Title or Voice Report</label>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                <input 
+                  type="text" 
+                  placeholder="e.g., Overflowing Trash Bin" 
+                  value={newPin.title || ''}
+                  onChange={(e) => setNewPin({ ...newPin, title: e.target.value })}
+                  style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  required
+                />
+                <button 
+                  type="button" 
+                  onClick={handleVoiceRecord}
+                  disabled={isRecording}
+                  title="Speak to auto-fill report"
+                  style={{ 
+                    padding: '0 16px', background: isRecording ? '#ef4444' : '#1e3a8a', 
+                    color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer',
+                    fontWeight: 'bold', fontSize: '1.2rem'
+                  }}
+                >
+                  {isRecording ? '🎙️...' : '🎙️'}
+                </button>
+              </div>
 
               <div style={{ marginBottom: '12px' }}>
                 <label>Add Incident Photo (Optional)</label>

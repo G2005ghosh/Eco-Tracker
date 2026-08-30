@@ -201,6 +201,22 @@ export const getSlaStatus = async () => {
     return response.json();
 };
 
+const parseVoiceReport = async (transcript) => {
+    const response = await fetch(`${API_URL}/issues/parse-voice`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+        },
+        body: JSON.stringify({ transcript })
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to parse voice report');
+    }
+    return response.json();
+};
+
 // Named Export Object
 export const issueService = {
     getAllIssues,
@@ -223,7 +239,8 @@ export const issueService = {
     getWorkOrder,
     getPredictiveHazards,
     runSlaWatchdog,
-    getSlaStatus
+    getSlaStatus,
+    parseVoiceReport
 };
 
 // Default Export Object

@@ -14,6 +14,7 @@ from app.utils.ai_helper import (
     ai_semantic_duplicate_check, ai_route_department,
     ai_verify_resolution, ai_generate_work_order,
     ai_civic_auto_reply, ai_predict_hazards,
+    ai_parse_voice_report
 )
 
 issue_bp = Blueprint('issues', __name__)
@@ -107,6 +108,20 @@ def get_my_reports(current_user):
     except Exception as e:
         print(f"❌ Error fetching user reports: {e}")
         return jsonify({'message': 'Database error'}), 500
+
+@issue_bp.route('/parse-voice', methods=['POST'])
+@token_required
+def parse_voice_report(current_user):
+    data = request.json
+    transcript = data.get('transcript', '').strip()
+    if not transcript:
+        return jsonify({'message': 'No transcript provided'}), 400
+
+    parsed = ai_parse_voice_report(transcript)
+    if not parsed:
+        return jsonify({'message': 'Failed to parse voice report'}), 500
+
+    return jsonify(parsed), 200
 
 
 @issue_bp.route('/duplicates', methods=['GET'])

@@ -6,6 +6,8 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
+import { MapContainer, TileLayer, Polyline, Marker, Popup } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 
 /* ── colour palette for the 5 category cards ── */
 const CATEGORY_CARDS = [
@@ -46,6 +48,56 @@ const AdminDashboard = () => {
   const [isGeneratingWO,    setIsGeneratingWO]    = useState(false);
   const [slaData,           setSlaData]           = useState(null);
   const [isScanningSLA,     setIsScanningSLA]     = useState(false);
+  
+  /* AI Route Optimizer States */
+  const [isRouteModalOpen,  setIsRouteModalOpen]  = useState(false);
+  const [optimizedRoute,    setOptimizedRoute]    = useState([]);
+
+  // Haversine distance helper
+  const getDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371; // km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  };
+
+  const handleGenerateRoute = () => {
+    // Filter to only Open/In Progress issues that have coordinates
+    const actionable = issues.filter(i => 
+      (i.status === 'Open' || i.status === 'In Progress') && i.lat && i.lng
+    );
+    
+    if (actionable.length === 0) {
+      alert('No open issues available for routing.');
+      return;
+    }
+
+    // Greedy TSP: Start at the first actionable issue and go to the nearest unvisited
+    let unvisited = [...actionable];
+    let current = unvisited.shift();
+    const route = [current];
+
+    while (unvisited.length > 0) {
+      let nearestIdx = 0;
+      let minDistance = Infinity;
+      
+      for (let i = 0; i < unvisited.length; i++) {
+        const d = getDistance(current.lat, current.lng, unvisited[i].lat, unvisited[i].lng);
+        if (d < minDistance) {
+          minDistance = d;
+          nearestIdx = i;
+        }
+      }
+      current = unvisited.splice(nearestIdx, 1)[0];
+      route.push(current);
+    }
+    
+    setOptimizedRoute(route);
+    setIsRouteModalOpen(true);
+  };
 
   const exportToCSV = () => {
     if (!filteredIssues || filteredIssues.length === 0) return alert('No issues to export');
@@ -416,6 +468,9 @@ const AdminDashboard = () => {
                 <div style={{fontSize:'13px',color:'#64748b',marginTop:'3px'}}>Filter, review, and update issue statuses</div>
               </div>
               <div style={{display:'flex',gap:'10px',flexWrap:'wrap'}}>
+                <button onClick={handleGenerateRoute} style={{padding:'8px 12px', background:'#ea580c', color:'#fff', border:'none', borderRadius:'9px', fontWeight:'700', cursor:'pointer', fontSize:'13px', display:'flex', alignItems:'center', gap:'6px'}}>
+                  <span>🚚</span> Route Optimizer
+                </button>
                 <button onClick={exportToCSV} style={{padding:'8px 12px', background:'#0284c7', color:'#fff', border:'none', borderRadius:'9px', fontWeight:'700', cursor:'pointer', fontSize:'13px', display:'flex', alignItems:'center', gap:'6px'}}>
                   <span>📥</span> Export CSV
                 </button>
@@ -787,6 +842,55 @@ const AdminDashboard = () => {
               </button>
               <button onClick={()=>setSelectedWorkOrder(null)} style={{padding:'12px 20px',background:'#f1f5f9',color:'#475569',border:'none',borderRadius:'10px',fontWeight:'bold',cursor:'pointer'}}>
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── AI ROUTE OPTIMIZER MODAL ───────────── */}
+      {isRouteModalOpen && (
+        <div onClick={() => setIsRouteModalOpen(false)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.8)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
+          <div onClick={e => e.stopPropagation()}
+            style={{ background: '#fff', padding: '1.5rem', borderRadius: '16px', maxWidth: '800px', width: '95%', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: '1rem', height: '80vh' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#0f172a' }}>🚚 AI Optimized Route</h3>
+                <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#64748b' }}>Shortest path connecting {optimizedRoute.length} open issues</p>
+              </div>
+              <button onClick={() => setIsRouteModalOpen(false)} style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#64748b' }}>✕</button>
+            </div>
+            
+            <div style={{ flex: 1, borderRadius: '12px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+              <MapContainer 
+                center={optimizedRoute.length > 0 ? [optimizedRoute[0].lat, optimizedRoute[0].lng] : [17.3850, 78.4867]} 
+                zoom={13} 
+                style={{ width: '100%', height: '100%' }}
+              >
+                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                
+                {optimizedRoute.map((issue, idx) => (
+                  <Marker key={issue._id || issue.id} position={[issue.lat, issue.lng]}>
+                    <Popup>
+                      <strong>Stop {idx + 1}</strong><br/>
+                      {issue.title}
+                    </Popup>
+                  </Marker>
+                ))}
+
+                {optimizedRoute.length > 1 && (
+                  <Polyline 
+                    positions={optimizedRoute.map(i => [i.lat, i.lng])} 
+                    pathOptions={{ color: '#ea580c', weight: 4, opacity: 0.8, dashArray: '10, 10' }} 
+                  />
+                )}
+              </MapContainer>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={() => window.print()} style={{ padding: '10px 16px', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+                🖨️ Print Route Manifest
               </button>
             </div>
           </div>
