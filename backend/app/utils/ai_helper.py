@@ -277,6 +277,7 @@ def ai_generate_work_order(title, category, severity, details=None, lat=None, ln
         '"equipmentRequired": ["<tool/machinery 1>", "<tool/machinery 2>", "<tool/machinery 3>"], '
         '"safetyHazards": ["<hazard 1>", "<hazard 2>"], '
         '"estimatedHours": <integer>, '
+        '"estimatedCost": "$<calculated budget based on hours and crew>", '
         '"actionProtocol": "<2-3 sentence step-by-step repair instruction>"}'
     )
     result = _ask_ollama(prompt)
@@ -288,6 +289,7 @@ def ai_generate_work_order(title, category, severity, details=None, lat=None, ln
             'equipmentRequired': ['Safety Gear', 'Cleanup Tools', 'Disposal Vehicle'],
             'safetyHazards': ['Traffic proximity', 'Debris handling'],
             'estimatedHours': 4 if severity == 'Critical' else 24,
+            'estimatedCost': '$850' if severity in ('Critical', 'High') else '$350',
             'actionProtocol': f'Inspect incident site at {lat}, {lng}. Remediate {category} hazard according to city sanitation and safety standards.'
         }
     return result

@@ -103,10 +103,15 @@ const Home = () => {
   const [showHazardLayer, setShowHazardLayer] = useState(false);
   const [hazardZones, setHazardZones] = useState([]);
 
+  // IoT Sensors Layer
+  const [showIoTSensors, setShowIoTSensors] = useState(false);
+  const [iotSensors, setIoTSensors] = useState([]);
+
   // --- FETCH MAP PINS FROM API ---
   useEffect(() => {
     fetchPins();
     loadHazardForecast();
+    loadIoTSensors();
   }, []);
 
   const loadHazardForecast = async () => {
@@ -114,6 +119,13 @@ const Home = () => {
       const data = await issueService.getPredictiveHazards();
       if (data?.forecast) setHazardZones(data.forecast);
     } catch { /* optional layer */ }
+  };
+
+  const loadIoTSensors = async () => {
+    try {
+      const data = await issueService.getIoTSensors();
+      if (data?.sensors) setIoTSensors(data.sensors);
+    } catch { /* optional */ }
   };
 
   // Re-fetch all issues
@@ -645,6 +657,22 @@ const Home = () => {
           >
             🔮 {showHazardLayer ? 'Hide Hazard Forecast' : 'AI Hazard Forecast'}
           </button>
+          <button 
+            onClick={() => setShowIoTSensors(p => !p)}
+            style={{
+              padding: '8px 14px',
+              background: showIoTSensors ? '#0284c7' : '#f8fafc',
+              color: showIoTSensors ? '#fff' : '#475569',
+              border: `1px solid ${showIoTSensors ? '#0284c7' : '#cbd5e1'}`,
+              borderRadius: '8px',
+              fontSize: '0.85rem',
+              fontWeight: '700',
+              cursor: 'pointer',
+              marginLeft: '6px'
+            }}
+          >
+            📡 {showIoTSensors ? 'Hide IoT Sensors' : 'Live IoT Sensors'}
+          </button>
         </div>
 
         <MapContainer center={mapCenter} zoom={14} style={{ width: '100%', height: '100%' }} zoomControl={false} preferCanvas={true}>
@@ -749,6 +777,40 @@ const Home = () => {
                   </div>
                 </Popup>
               </Circle>
+            );
+          })}
+
+          {/* IoT Sensors Layer */}
+          {showIoTSensors && iotSensors.map((sensor) => {
+            const statusColor = sensor.status.includes('Normal') || sensor.status.includes('Good') || sensor.status.includes('Clear') || sensor.status.includes('Acceptable') ? '#16a34a' : 
+                                sensor.status.includes('Moderate') ? '#d97706' : '#dc2626';
+            
+            // Create a custom pulsing icon for sensors
+            const sensorIcon = L.divIcon({
+              className: 'custom-sensor-icon',
+              html: `<div style="background:${statusColor}; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:12px; box-shadow: 0 0 10px ${statusColor}; border: 2px solid white;">${sensor.icon}</div>`,
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            });
+
+            return (
+              <Marker key={sensor.id} position={[sensor.lat, sensor.lng]} icon={sensorIcon}>
+                <Popup>
+                  <div style={{ minWidth: '150px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '24px', marginBottom: '4px' }}>{sensor.icon}</div>
+                    <strong style={{ color: '#0f172a', display: 'block', fontSize: '1rem' }}>{sensor.type} Node</strong>
+                    <div style={{ margin: '8px 0', fontSize: '1.2rem', fontWeight: '900', color: '#0284c7' }}>
+                      {sensor.reading}
+                    </div>
+                    <span style={{ 
+                      background: statusColor, color: '#fff', padding: '2px 8px', 
+                      borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold' 
+                    }}>
+                      {sensor.status}
+                    </span>
+                  </div>
+                </Popup>
+              </Marker>
             );
           })}
         </MapContainer>

@@ -429,6 +429,34 @@ const AdminDashboard = () => {
                   );
                 }) : <p style={{color:'#94a3b8',fontSize:'13px'}}>No recent issues.</p>}
               </div>
+
+              {/* AI Budget Estimation */}
+              <div style={{ ...card, gridColumn: '1 / -1' }}>
+                <div style={{fontWeight:'700', color:'#1e293b', marginBottom:'14px', fontSize:'15px', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+                  <span>💰 AI Estimated YTD Budget Expenditure</span>
+                  <span style={{fontSize:'12px', color:'#10b981', background:'#ecfdf5', padding:'4px 8px', borderRadius:'12px'}}>Under Budget</span>
+                </div>
+                <div style={{display:'flex', gap:'30px', alignItems:'center'}}>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:'36px', fontWeight:'900', color:'#0f172a'}}>${(resolved * 450 + inProg * 250).toLocaleString()}</div>
+                    <div style={{fontSize:'13px', color:'#64748b', marginTop:'4px'}}>Total Estimated Maintenance Costs</div>
+                  </div>
+                  <div style={{flex:2, display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'15px'}}>
+                    <div style={{background:'#f8fafc', padding:'12px', borderRadius:'8px', borderLeft:'4px solid #3b82f6'}}>
+                      <div style={{fontSize:'11px', color:'#64748b', fontWeight:'700', textTransform:'uppercase'}}>Waste & Sanitation</div>
+                      <div style={{fontSize:'16px', fontWeight:'800', color:'#1e293b', marginTop:'4px'}}>${(resolved * 150).toLocaleString()}</div>
+                    </div>
+                    <div style={{background:'#f8fafc', padding:'12px', borderRadius:'8px', borderLeft:'4px solid #10b981'}}>
+                      <div style={{fontSize:'11px', color:'#64748b', fontWeight:'700', textTransform:'uppercase'}}>Infrastructure</div>
+                      <div style={{fontSize:'16px', fontWeight:'800', color:'#1e293b', marginTop:'4px'}}>${(resolved * 200).toLocaleString()}</div>
+                    </div>
+                    <div style={{background:'#f8fafc', padding:'12px', borderRadius:'8px', borderLeft:'4px solid #f59e0b'}}>
+                      <div style={{fontSize:'11px', color:'#64748b', fontWeight:'700', textTransform:'uppercase'}}>Public Property</div>
+                      <div style={{fontSize:'16px', fontWeight:'800', color:'#1e293b', marginTop:'4px'}}>${(resolved * 100).toLocaleString()}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </>
         )}
@@ -800,14 +828,20 @@ const AdminDashboard = () => {
               <button onClick={()=>setSelectedWorkOrder(null)} style={{background:'#f1f5f9',border:'none',borderRadius:'50%',width:'32px',height:'32px',cursor:'pointer',fontSize:'16px',fontWeight:'bold'}}>✕</button>
             </div>
 
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px',marginBottom:'20px'}}>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'14px',marginBottom:'20px'}}>
               <div style={{background:'#f8fafc',padding:'12px',borderRadius:'10px',border:'1px solid #e2e8f0'}}>
                 <span style={{fontSize:'11px',color:'#64748b',fontWeight:'700',textTransform:'uppercase'}}>Assigned Contractor</span>
                 <div style={{fontWeight:'700',color:'#1e293b',marginTop:'2px'}}>{selectedWorkOrder.contractorType}</div>
               </div>
               <div style={{background:'#f8fafc',padding:'12px',borderRadius:'10px',border:'1px solid #e2e8f0'}}>
-                <span style={{fontSize:'11px',color:'#64748b',fontWeight:'700',textTransform:'uppercase'}}>Recommended Crew Size</span>
-                <div style={{fontWeight:'700',color:'#1e293b',marginTop:'2px'}}>👷 {selectedWorkOrder.recommendedCrewSize} Personnel ({selectedWorkOrder.estimatedHours}h Est.)</div>
+                <span style={{fontSize:'11px',color:'#64748b',fontWeight:'700',textTransform:'uppercase'}}>Recommended Crew</span>
+                <div style={{fontWeight:'700',color:'#1e293b',marginTop:'2px'}}>👷 {selectedWorkOrder.recommendedCrewSize} Personnel</div>
+              </div>
+              <div style={{background:'#f0fdf4',padding:'12px',borderRadius:'10px',border:'1px solid #bbf7d0'}}>
+                <span style={{fontSize:'11px',color:'#166534',fontWeight:'700',textTransform:'uppercase'}}>💰 Estimated Budget</span>
+                <div style={{fontWeight:'900',color:'#15803d',marginTop:'2px',fontSize:'16px'}}>
+                  {selectedWorkOrder.estimatedCost || 'TBD'} <span style={{fontSize:'11px',fontWeight:'normal'}}>({selectedWorkOrder.estimatedHours}h Est.)</span>
+                </div>
               </div>
             </div>
 

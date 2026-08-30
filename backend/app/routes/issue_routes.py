@@ -323,6 +323,54 @@ def get_predictive_hazards():
     return jsonify({'forecast': forecast, 'generatedAt': datetime.datetime.utcnow().isoformat()}), 200
 
 
+@issue_bp.route('/iot-sensors', methods=['GET'])
+def get_iot_sensors():
+    import random
+    
+    # Generate simulated live sensor data clustered around the city center
+    base_lat = 17.3850
+    base_lng = 78.4867
+    
+    sensors = [
+        {
+            'id': 'aqi-01',
+            'type': 'Air Quality',
+            'icon': '💨',
+            'lat': base_lat + random.uniform(-0.02, 0.02),
+            'lng': base_lng + random.uniform(-0.02, 0.02),
+            'reading': f"{random.randint(40, 180)} AQI",
+            'status': random.choice(['Good', 'Moderate', 'Unhealthy'])
+        },
+        {
+            'id': 'water-01',
+            'type': 'Water Pressure',
+            'icon': '🚰',
+            'lat': base_lat + random.uniform(-0.02, 0.02),
+            'lng': base_lng + random.uniform(-0.02, 0.02),
+            'reading': f"{random.randint(25, 65)} PSI",
+            'status': random.choice(['Normal', 'Low Pressure Warning'])
+        },
+        {
+            'id': 'noise-01',
+            'type': 'Noise Level',
+            'icon': '🔊',
+            'lat': base_lat + random.uniform(-0.02, 0.02),
+            'lng': base_lng + random.uniform(-0.02, 0.02),
+            'reading': f"{random.randint(50, 95)} dB",
+            'status': random.choice(['Acceptable', 'Violation Detected'])
+        },
+        {
+            'id': 'flood-01',
+            'type': 'Drainage Level',
+            'icon': '🌊',
+            'lat': base_lat + random.uniform(-0.02, 0.02),
+            'lng': base_lng + random.uniform(-0.02, 0.02),
+            'reading': f"{random.randint(10, 90)}% Capacity",
+            'status': random.choice(['Clear', 'Flood Risk High'])
+        }
+    ]
+    
+    return jsonify({'sensors': sensors}), 200
 @issue_bp.route('/upload-image', methods=['POST'])
 @token_required
 def upload_image(current_user):

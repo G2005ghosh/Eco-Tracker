@@ -217,6 +217,12 @@ const parseVoiceReport = async (transcript) => {
     return response.json();
 };
 
+const getIoTSensors = async () => {
+    const response = await fetch(`${API_URL}/issues/iot-sensors`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to fetch IoT sensors');
+    return response.json();
+};
+
 // Named Export Object
 export const issueService = {
     getAllIssues,
@@ -240,7 +246,8 @@ export const issueService = {
     getPredictiveHazards,
     runSlaWatchdog,
     getSlaStatus,
-    parseVoiceReport
+    parseVoiceReport,
+    getIoTSensors
 };
 
 // Default Export Object
