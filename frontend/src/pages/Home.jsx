@@ -273,6 +273,15 @@ const Home = () => {
     }
   };
 
+  const handleFollowIssue = async (issueId) => {
+    try {
+      const res = await issueService.followIssue(issueId);
+      toast.success(res.message || 'Subscribed to live status updates for this report!', { icon: '🔔' });
+    } catch (err) {
+      toast.error('Failed to subscribe: ' + err.message);
+    }
+  };
+
   const filteredIssues = activeFilter === 'All' 
     ? issues 
     : issues.filter(issue => issue.status === activeFilter);
@@ -564,19 +573,43 @@ const Home = () => {
                   </span>
                 </div>
                 
-                <div className="issue-actions" style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
+                <div className="issue-actions" style={{ marginTop: '10px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
                       handleUpvote(issue._id || issue.id);
                     }}
-                    style={{ background: 'none', border: '1px solid #cbd5e1', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer' }}
+                    style={{ background: 'none', border: '1px solid #cbd5e1', borderRadius: '4px', padding: '4px 8px', cursor: 'pointer', fontSize: '0.85rem' }}
                   >
                     👍 {issue.upvotes?.length || 0}
                   </button>
-                  <span style={{ fontSize: '0.9rem', color: '#64748b', display: 'flex', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.85rem', color: '#64748b', display: 'flex', alignItems: 'center' }}>
                     💬 {issue.comments?.length || 0}
                   </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFollowIssue(issue._id || issue.id);
+                    }}
+                    title="Get notified when this issue is resolved"
+                    style={{
+                      background: '#f0f9ff',
+                      color: '#0284c7',
+                      border: '1px solid #bae6fd',
+                      borderRadius: '4px',
+                      padding: '3px 8px',
+                      cursor: 'pointer',
+                      fontSize: '0.78rem',
+                      fontWeight: '600',
+                      marginLeft: 'auto',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}
+                  >
+                    🔔 Follow Updates
+                  </button>
                 </div>
                 
                 {selectedPin?._id === issue._id && (

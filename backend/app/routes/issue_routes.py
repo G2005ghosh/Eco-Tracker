@@ -553,6 +553,7 @@ def create_issue(current_user):
 def follow_issue(current_user, issue_id):
     try:
         issue_object_id = ObjectId(issue_id)
+        user_id_str = str(current_user['_id'])
         user_object_id = ObjectId(current_user['_id'])
     except Exception:
         return jsonify({'message': 'Invalid issue ID'}), 400
@@ -561,23 +562,36 @@ def follow_issue(current_user, issue_id):
     if not issue:
         return jsonify({'message': 'Issue not found'}), 404
 
-    if user_object_id not in issue.get('followerIds', []):
-        current_app.db.issues.update_one(
-            {'_id': issue_object_id},
-            {'$addToSet': {'followerIds': user_object_id}},
-        )
+    current_app.db.issues.update_one(
+        {'_id': issue_object_id},
+        {'$addToSet': {'followerIds': {'$each': [user_id_str, user_object_id]}}},
+    )
 
-    return jsonify({'message': 'You will receive updates for this report.'}), 200
+    return jsonify({'message': 'You will receive live status notifications for this report.'}), 200
 
 
 @issue_bp.route('/notifications', methods=['GET'])
 @token_required
 def get_notifications(current_user):
     try:
+        user_id_str = str(current_user['_id'])
         user_object_id = ObjectId(current_user['_id'])
-        issues = list(current_app.db.issues.find({'followerIds': user_object_id}).sort('updatedAt', -1))
+        
+        # User receives notifications for:
+        # 1. Reports they created (userId)
+        # 2. Reports they explicitly followed (followerIds)
+        # 3. Reports they participated in
+        issues = list(current_app.db.issues.find({
+            '$or': [
+                {'userId': {'$in': [user_id_str, user_object_id]}},
+                {'followerIds': {'$in': [user_id_str, user_object_id]}},
+                {'comments.userId': user_id_str}
+            ]
+        }).sort('updatedAt', -1).limit(40))
+
         return jsonify(serialize_list(issues)), 200
-    except Exception:
+    except Exception as e:
+        current_app.logger.error('Unable to load notifications: %s', e)
         return jsonify({'message': 'Unable to load notifications'}), 500
 
 @issue_bp.route('/<issue_id>', methods=['PUT', 'PATCH'])
