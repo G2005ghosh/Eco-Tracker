@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap, useMapEvents } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -99,10 +99,22 @@ const Home = () => {
     imageUrl: '',
   });
 
+  // Predictive Hazard Layer
+  const [showHazardLayer, setShowHazardLayer] = useState(false);
+  const [hazardZones, setHazardZones] = useState([]);
+
   // --- FETCH MAP PINS FROM API ---
   useEffect(() => {
     fetchPins();
+    loadHazardForecast();
   }, []);
+
+  const loadHazardForecast = async () => {
+    try {
+      const data = await issueService.getPredictiveHazards();
+      if (data?.forecast) setHazardZones(data.forecast);
+    } catch { /* optional layer */ }
+  };
 
   // Re-fetch all issues
   const loadIssues = async () => {
@@ -351,12 +363,27 @@ const Home = () => {
       }
       
       const createdPin = await issueService.createIssue(payload);
-      setIssues([createdPin, ...issues]);
-      setMapCenter([createdPin.lat || payload.lat, createdPin.lng || payload.lng]);
-      setSelectedPin(createdPin);
-      setIsModalOpen(false);
-      setBypassedDuplicate(false);
-      toast.success('📌 Pin dropped successfully!');
+      
+      // Handle Auto-Cluster merge response
+      if (createdPin.isMerged) {
+        toast.success(
+          <div>
+            <b>🛡️ AI Auto-Clustered!</b>
+            <p style={{ margin: '4px 0', fontSize: '0.85rem' }}>{createdPin.message}</p>
+          </div>,
+          { duration: 6000 }
+        );
+        await loadIssues();
+        setIsModalOpen(false);
+        setBypassedDuplicate(false);
+      } else {
+        setIssues([createdPin, ...issues]);
+        setMapCenter([createdPin.lat || payload.lat, createdPin.lng || payload.lng]);
+        setSelectedPin(createdPin);
+        setIsModalOpen(false);
+        setBypassedDuplicate(false);
+        toast.success('📌 Pin dropped successfully!');
+      }
       
       // Reset Form
       setNewPin({
@@ -496,8 +523,20 @@ const Home = () => {
 
                     <div style={{ maxHeight: '150px', overflowY: 'auto', marginBottom: '10px' }}>
                       {issue.comments?.length > 0 ? issue.comments.map(c => (
-                        <div key={c.id} style={{ fontSize: '0.85rem', marginBottom: '8px', padding: '6px', background: '#f8fafc', borderRadius: '4px' }}>
-                          <strong>{c.name}</strong> <span style={{ color: '#94a3b8' }}>{new Date(c.createdAt).toLocaleDateString()}</span>
+                        <div key={c.id} style={{ 
+                          fontSize: '0.85rem', marginBottom: '8px', padding: '6px', borderRadius: '4px',
+                          background: c.isBot ? '#eff6ff' : '#f8fafc',
+                          border: c.isBot ? '1px solid #bfdbfe' : 'none'
+                        }}>
+                          <strong style={{ color: c.isBot ? '#1d4ed8' : 'inherit' }}>
+                            {c.isBot ? '🏛️ ' : ''}{c.name}
+                          </strong>
+                          {c.isBot && (
+                            <span style={{ marginLeft: '6px', fontSize: '0.7rem', background: '#1d4ed8', color: '#fff', padding: '1px 5px', borderRadius: '3px', fontWeight: 'bold' }}>
+                              AI BOT
+                            </span>
+                          )}
+                          {' '}<span style={{ color: '#94a3b8' }}>{new Date(c.createdAt).toLocaleDateString()}</span>
                           <p style={{ margin: '2px 0 0 0' }}>{c.text}</p>
                         </div>
                       )) : <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>No comments yet.</p>}
@@ -536,6 +575,22 @@ const Home = () => {
             </button>
           </form>
           <button onClick={handleLocateMe} className="btn-locate-me">📍 Locate Me</button>
+          <button 
+            onClick={() => setShowHazardLayer(p => !p)}
+            style={{
+              padding: '8px 14px',
+              background: showHazardLayer ? '#dc2626' : '#f8fafc',
+              color: showHazardLayer ? '#fff' : '#475569',
+              border: `1px solid ${showHazardLayer ? '#dc2626' : '#cbd5e1'}`,
+              borderRadius: '8px',
+              fontSize: '0.85rem',
+              fontWeight: '700',
+              cursor: 'pointer',
+              marginLeft: '6px'
+            }}
+          >
+            🔮 {showHazardLayer ? 'Hide Hazard Forecast' : 'AI Hazard Forecast'}
+          </button>
         </div>
 
         <MapContainer center={mapCenter} zoom={14} style={{ width: '100%', height: '100%' }} zoomControl={false} preferCanvas={true}>
@@ -602,6 +657,46 @@ const Home = () => {
               </Marker>
             ))}
           </MarkerClusterGroup>
+
+          {/* Predictive AI Hazard Forecast Layer */}
+          {showHazardLayer && hazardZones.map((zone, idx) => {
+            const riskColor = zone.riskLevel === 'Critical' ? '#dc2626' : zone.riskLevel === 'High' ? '#ea580c' : '#f59e0b';
+            return (
+              <Circle
+                key={`hazard-${idx}`}
+                center={[zone.lat, zone.lng]}
+                radius={500}
+                pathOptions={{
+                  color: riskColor,
+                  fillColor: riskColor,
+                  fillOpacity: 0.18,
+                  weight: 2,
+                  dashArray: '8 4'
+                }}
+              >
+                <Popup>
+                  <div style={{ minWidth: '200px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                      <span style={{ fontSize: '18px' }}>🔮</span>
+                      <strong style={{ color: '#0f172a' }}>AI Hazard Forecast</strong>
+                    </div>
+                    <p style={{ margin: '2px 0', fontSize: '0.85rem' }}><strong>Zone:</strong> {zone.area}</p>
+                    <p style={{ margin: '2px 0', fontSize: '0.85rem' }}>
+                      <strong>Risk:</strong>{' '}
+                      <span style={{ color: riskColor, fontWeight: 'bold' }}>{zone.riskLevel}</span>
+                    </p>
+                    <p style={{ margin: '2px 0', fontSize: '0.85rem' }}><strong>Category:</strong> {zone.predictedCategory}</p>
+                    <p style={{ margin: '6px 0 2px', fontSize: '0.8rem', color: '#475569', fontStyle: 'italic' }}>
+                      "{zone.forecastReason}"
+                    </p>
+                    <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#059669', fontWeight: '600' }}>
+                      ✅ {zone.preventativeAction}
+                    </p>
+                  </div>
+                </Popup>
+              </Circle>
+            );
+          })}
         </MapContainer>
       </main>
 

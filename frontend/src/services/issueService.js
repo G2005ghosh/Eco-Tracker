@@ -174,6 +174,33 @@ export const getByDepartment = async (dept) => {
     return response.json();
 };
 
+export const getWorkOrder = async (issueId) => {
+    const response = await fetch(`${API_URL}/${issueId}/work-order`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to generate work order');
+    return response.json();
+};
+
+export const getPredictiveHazards = async () => {
+    const response = await fetch(`${API_URL}/predictive-hazards`);
+    if (!response.ok) throw new Error('Failed to load predictive hazard layer');
+    return response.json();
+};
+
+export const runSlaWatchdog = async () => {
+    const response = await fetch(`${API_URL.replace('/issues', '/admin')}/run-sla-watchdog`, {
+        method: 'POST',
+        headers: getAuthHeader()
+    });
+    if (!response.ok) throw new Error('Failed to run SLA watchdog');
+    return response.json();
+};
+
+export const getSlaStatus = async () => {
+    const response = await fetch(`${API_URL.replace('/issues', '/admin')}/sla-status`, { headers: getAuthHeader() });
+    if (!response.ok) throw new Error('Failed to load SLA status');
+    return response.json();
+};
+
 // Named Export Object
 export const issueService = {
     getAllIssues,
@@ -192,7 +219,11 @@ export const issueService = {
     getSentiment,
     aiDuplicateCheck,
     getSpamFlagged,
-    getByDepartment
+    getByDepartment,
+    getWorkOrder,
+    getPredictiveHazards,
+    runSlaWatchdog,
+    getSlaStatus
 };
 
 // Default Export Object

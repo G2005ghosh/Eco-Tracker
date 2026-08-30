@@ -41,6 +41,12 @@ const AdminDashboard = () => {
   const [spamFilter,       setSpamFilter]       = useState('all');
   const [previewImage,     setPreviewImage]     = useState(null);
 
+  /* Autonomous AI States */
+  const [selectedWorkOrder, setSelectedWorkOrder] = useState(null);
+  const [isGeneratingWO,    setIsGeneratingWO]    = useState(false);
+  const [slaData,           setSlaData]           = useState(null);
+  const [isScanningSLA,     setIsScanningSLA]     = useState(false);
+
   const exportToCSV = () => {
     if (!filteredIssues || filteredIssues.length === 0) return alert('No issues to export');
     
@@ -67,7 +73,43 @@ const AdminDashboard = () => {
     document.body.removeChild(link);
   };
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { 
+    loadData();
+    loadSlaStatus();
+  }, []);
+
+  const loadSlaStatus = async () => {
+    try {
+      const data = await issueService.getSlaStatus();
+      setSlaData(data);
+    } catch { /* SLA optional */ }
+  };
+
+  const handleRunSlaWatchdog = async () => {
+    setIsScanningSLA(true);
+    try {
+      const res = await issueService.runSlaWatchdog();
+      alert(res.message);
+      await loadData();
+      await loadSlaStatus();
+    } catch (e) {
+      alert('SLA Watchdog scan failed: ' + e.message);
+    } finally {
+      setIsScanningSLA(false);
+    }
+  };
+
+  const handleOpenWorkOrder = async (issueId) => {
+    setIsGeneratingWO(true);
+    try {
+      const wo = await issueService.getWorkOrder(issueId);
+      setSelectedWorkOrder(wo);
+    } catch (e) {
+      alert('Failed to generate work order: ' + e.message);
+    } finally {
+      setIsGeneratingWO(false);
+    }
+  };
 
   const loadData = async () => {
     setLoading(true); setError('');
@@ -95,11 +137,15 @@ const AdminDashboard = () => {
         const note = window.prompt('Resolution note (required):');
         if (!note?.trim()) return;
         update.adminNote = note.trim();
-        update.resolutionPhotoUrl = (window.prompt('Resolution photo URL (optional):') || '').trim();
+        update.resolutionPhotoUrl = (window.prompt('Resolution photo URL for AI Verification (recommended):') || '').trim();
       }
-      await issueService.updateIssueStatus(id, update);
-      setIssues(p => p.map(i => (i._id===id||i.id===id) ? {...i, status:newStatus} : i));
-    } catch { alert('Error updating status.'); }
+      const updated = await issueService.updateIssueStatus(id, update);
+      if (updated.aiResolutionVerification) {
+        const { verified, cleanupScore, reason } = updated.aiResolutionVerification;
+        alert(`📸 AI Resolution Verification:\n${verified ? '✅ PASSED' : '⚠️ FLAG'}: Score ${cleanupScore}%\n"${reason}"`);
+      }
+      setIssues(p => p.map(i => (i._id===id||i.id===id) ? {...i, ...updated, status:newStatus} : i));
+    } catch (err) { alert('Error updating status: ' + err.message); }
   };
 
   /* user actions */
@@ -340,6 +386,30 @@ const AdminDashboard = () => {
         {/* ════════════════════════════════════════════════ */}
         {activeNav === 'issues' && (
           <div style={card}>
+            {/* SLA Watchdog Status Banner */}
+            {slaData && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: slaData.slaBreachedCount > 0 ? '#fef2f2' : '#f0fdf4', border: `1px solid ${slaData.slaBreachedCount > 0 ? '#fca5a5' : '#bbf7d0'}`, borderRadius: '12px', padding: '12px 18px', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '22px' }}>{slaData.slaBreachedCount > 0 ? '🚨' : '🛡️'}</span>
+                  <div>
+                    <strong style={{ fontSize: '13px', color: slaData.slaBreachedCount > 0 ? '#991b1b' : '#166534' }}>
+                      Autonomous SLA Compliance: {slaData.slaComplianceRate}%
+                    </strong>
+                    <p style={{ margin: 0, fontSize: '12px', color: slaData.slaBreachedCount > 0 ? '#b91c1c' : '#15803d' }}>
+                      {slaData.slaBreachedCount > 0 ? `${slaData.slaBreachedCount} tickets exceeded municipal SLA resolution deadlines.` : 'All active tickets are meeting municipal SLA targets.'}
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={handleRunSlaWatchdog} 
+                  disabled={isScanningSLA}
+                  style={{ padding: '7px 14px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <span>⚡</span> {isScanningSLA ? 'Scanning SLA Watchdog...' : 'Run SLA Watchdog Scan'}
+                </button>
+              </div>
+            )}
+
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'20px',flexWrap:'wrap',gap:'12px'}}>
               <div>
                 <div style={{fontWeight:'800',fontSize:'18px',color:'#1e293b'}}>📋 Incident Reports Triage</div>
@@ -390,7 +460,7 @@ const AdminDashboard = () => {
               <table style={{width:'100%',borderCollapse:'collapse',fontSize:'13px'}}>
                 <thead>
                   <tr style={{borderBottom:'2px solid #f1f5f9',color:'#64748b',textTransform:'uppercase',letterSpacing:'0.5px',fontSize:'11px'}}>
-                    {['ID','Incident Details','Department','Category','AI Score','Severity','Date','Status','Quick Action'].map(h=>(
+                    {['ID','Incident Details','Department','Category','AI Score','Severity','Date','Status','Quick Action','Work Order'].map(h=>(
                       <th key={h} style={{padding:'10px 14px',textAlign:'left',fontWeight:'700'}}>{h}</th>
                     ))}
                   </tr>
@@ -403,7 +473,7 @@ const AdminDashboard = () => {
                     const stColor = {'Pending':{bg:'#fef9c3',c:'#ca8a04'},'In Progress':{bg:'#dbeafe',c:'#2563eb'},Resolved:{bg:'#dcfce7',c:'#16a34a'}};
                     const stc = stColor[issue.status]||{bg:'#f1f5f9',c:'#64748b'};
                     return (
-                      <tr key={uid} style={{borderBottom:'1px solid #f8fafc', background: issue.aiSpamFlag ? '#fef2f2' : 'transparent'}}>
+                      <tr key={uid} style={{borderBottom:'1px solid #f8fafc', background: issue.slaBreached ? '#fff1f2' : issue.aiSpamFlag ? '#fef2f2' : 'transparent'}}>
                         <td style={{padding:'13px 14px',fontFamily:'monospace',color:'#64748b',fontWeight:'600'}}>{String(uid||'').slice(-6)||'N/A'}</td>
                         <td style={{padding:'13px 14px'}}>
                           <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
@@ -419,12 +489,17 @@ const AdminDashboard = () => {
                                     SPAM
                                   </span>
                                 )}
+                                {issue.slaBreached && (
+                                  <span style={{marginLeft:'6px',fontSize:'10px',background:'#b91c1c',color:'#fff',padding:'2px 5px',borderRadius:'4px',fontWeight:'bold',animation:'pulse 1.5s infinite'}}>
+                                    🚨 SLA OVERDUE
+                                  </span>
+                                )}
                               </div>
                               <div style={{fontSize:'11px',color:'#94a3b8',marginTop:'2px'}}>
                                 {issue.reportedBy||'Citizen'} · {issue.area||'Zone'}
-                                {issue.aiSentiment?.result?.summary && (
-                                  <span style={{display:'block',color:'#0284c7',marginTop:'2px',fontStyle:'italic'}}>
-                                    💬 Sentiment: {issue.aiSentiment.result.summary}
+                                {issue.aiResolutionVerification && (
+                                  <span style={{display:'block',color:'#16a34a',marginTop:'2px',fontWeight:'600'}}>
+                                    📸 AI Cleanup Quality: {issue.aiResolutionVerification.cleanupScore}% ({issue.aiResolutionVerification.reason})
                                   </span>
                                 )}
                               </div>
@@ -470,10 +545,32 @@ const AdminDashboard = () => {
                             <option value="Resolved">Set: Resolved</option>
                           </select>
                         </td>
+                        <td style={{padding:'13px 14px'}}>
+                          <button
+                            onClick={()=>handleOpenWorkOrder(uid)}
+                            disabled={isGeneratingWO}
+                            style={{
+                              padding: '5px 10px',
+                              background: '#3b82f6',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: '6px',
+                              fontSize: '11px',
+                              fontWeight: 'bold',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px'
+                            }}
+                          >
+                            <span>⚡</span> Work Order
+                          </button>
+                        </td>
                       </tr>
                     );
                   }) : (
-                    <tr><td colSpan="9" style={{textAlign:'center',padding:'40px',color:'#94a3b8'}}>No incidents match your filters.</td></tr>
+                    <tr><td colSpan="10" style={{textAlign:'center',padding:'40px',color:'#94a3b8'}}>No incidents match your filters.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -630,6 +727,68 @@ const AdminDashboard = () => {
               <button onClick={()=>setPreviewImage(null)} style={{background:'none',border:'none',fontSize:'1.4rem',cursor:'pointer',color:'#64748b'}}>✕</button>
             </div>
             <img src={previewImage} alt="Evidence" style={{width:'100%',maxHeight:'430px',objectFit:'contain',borderRadius:'8px'}} />
+          </div>
+        </div>
+      )}
+
+      {/* ── MUNICIPAL WORK ORDER DISPATCH MODAL ───────────── */}
+      {selectedWorkOrder && (
+        <div onClick={()=>setSelectedWorkOrder(null)}
+          style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.8)',backdropFilter:'blur(5px)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:99999}}>
+          <div onClick={e=>e.stopPropagation()}
+            style={{background:'#fff',padding:'2rem',borderRadius:'20px',maxWidth:'640px',width:'92%',boxShadow:'0 25px 50px -12px rgba(0,0,0,0.25)',maxHeight:'90vh',overflowY:'auto'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',borderBottom:'2px solid #e2e8f0',paddingBottom:'16px',marginBottom:'20px'}}>
+              <div>
+                <span style={{fontSize:'12px',fontWeight:'800',color:'#0284c7',textTransform:'uppercase',letterSpacing:'1px'}}>Official Municipal Dispatch</span>
+                <h2 style={{margin:'4px 0 0',fontSize:'1.4rem',color:'#0f172a'}}>📄 Work Order #{selectedWorkOrder.workOrderId}</h2>
+              </div>
+              <button onClick={()=>setSelectedWorkOrder(null)} style={{background:'#f1f5f9',border:'none',borderRadius:'50%',width:'32px',height:'32px',cursor:'pointer',fontSize:'16px',fontWeight:'bold'}}>✕</button>
+            </div>
+
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px',marginBottom:'20px'}}>
+              <div style={{background:'#f8fafc',padding:'12px',borderRadius:'10px',border:'1px solid #e2e8f0'}}>
+                <span style={{fontSize:'11px',color:'#64748b',fontWeight:'700',textTransform:'uppercase'}}>Assigned Contractor</span>
+                <div style={{fontWeight:'700',color:'#1e293b',marginTop:'2px'}}>{selectedWorkOrder.contractorType}</div>
+              </div>
+              <div style={{background:'#f8fafc',padding:'12px',borderRadius:'10px',border:'1px solid #e2e8f0'}}>
+                <span style={{fontSize:'11px',color:'#64748b',fontWeight:'700',textTransform:'uppercase'}}>Recommended Crew Size</span>
+                <div style={{fontWeight:'700',color:'#1e293b',marginTop:'2px'}}>👷 {selectedWorkOrder.recommendedCrewSize} Personnel ({selectedWorkOrder.estimatedHours}h Est.)</div>
+              </div>
+            </div>
+
+            <div style={{marginBottom:'18px'}}>
+              <h4 style={{margin:'0 0 8px',fontSize:'13px',color:'#1e293b',textTransform:'uppercase'}}>🛠️ Required Equipment & Machinery</h4>
+              <div style={{display:'flex',flexWrap:'wrap',gap:'6px'}}>
+                {selectedWorkOrder.equipmentRequired?.map(eq => (
+                  <span key={eq} style={{background:'#e0f2fe',color:'#0369a1',padding:'4px 10px',borderRadius:'6px',fontSize:'12px',fontWeight:'600'}}>
+                    ✓ {eq}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div style={{marginBottom:'18px'}}>
+              <h4 style={{margin:'0 0 8px',fontSize:'13px',color:'#1e293b',textTransform:'uppercase'}}>⚠️ On-Site Safety Protocols</h4>
+              <ul style={{margin:0,paddingLeft:'20px',fontSize:'13px',color:'#dc2626'}}>
+                {selectedWorkOrder.safetyHazards?.map(h => (
+                  <li key={h} style={{marginBottom:'4px'}}>{h}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div style={{background:'#f1f5f9',padding:'14px',borderRadius:'12px',marginBottom:'24px'}}>
+              <h4 style={{margin:'0 0 6px',fontSize:'12px',color:'#475569',textTransform:'uppercase'}}>📌 Action Protocol</h4>
+              <p style={{margin:0,fontSize:'13px',lineHeight:'1.5',color:'#1e293b'}}>{selectedWorkOrder.actionProtocol}</p>
+            </div>
+
+            <div style={{display:'flex',gap:'10px'}}>
+              <button onClick={()=>{ window.print(); }} style={{flex:1,padding:'12px',background:'#0284c7',color:'#fff',border:'none',borderRadius:'10px',fontWeight:'bold',cursor:'pointer'}}>
+                🖨️ Print Dispatch Sheet
+              </button>
+              <button onClick={()=>setSelectedWorkOrder(null)} style={{padding:'12px 20px',background:'#f1f5f9',color:'#475569',border:'none',borderRadius:'10px',fontWeight:'bold',cursor:'pointer'}}>
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

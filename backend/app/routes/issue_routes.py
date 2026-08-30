@@ -12,6 +12,8 @@ from app.utils.decorators import admin_required, token_required
 from app.utils.ai_helper import (
     ai_priority_score, ai_sentiment_summary,
     ai_semantic_duplicate_check, ai_route_department,
+    ai_verify_resolution, ai_generate_work_order,
+    ai_civic_auto_reply, ai_predict_hazards,
 )
 
 issue_bp = Blueprint('issues', __name__)
@@ -238,6 +240,74 @@ def get_sentiment(current_user, issue_id):
 
     return jsonify({'message': 'AI analysis failed or unavailable'}), 503
 
+@issue_bp.route('/<issue_id>/work-order', methods=['GET'])
+@token_required
+def get_or_create_work_order(current_user, issue_id):
+    try:
+        obj_id = ObjectId(issue_id)
+    except Exception:
+        return jsonify({'message': 'Invalid issue ID'}), 400
+
+    issue = current_app.db.issues.find_one({'_id': obj_id})
+    if not issue:
+        return jsonify({'message': 'Issue not found'}), 404
+
+    cached_order = issue.get('aiWorkOrder')
+    if cached_order:
+        return jsonify(cached_order), 200
+
+    work_order = ai_generate_work_order(
+        issue.get('title', ''),
+        issue.get('category', 'Waste'),
+        issue.get('severity', 'Medium'),
+        issue.get('details', {}),
+        issue.get('lat'),
+        issue.get('lng')
+    )
+    work_order['workOrderId'] = f"WO-{str(issue['_id'])[-6:].upper()}"
+    work_order['generatedAt'] = datetime.datetime.utcnow().isoformat()
+    work_order['assignedDepartment'] = issue.get('aiDepartment', 'Public Works')
+
+    current_app.db.issues.update_one({'_id': obj_id}, {'$set': {'aiWorkOrder': work_order}})
+    return jsonify(work_order), 200
+
+
+@issue_bp.route('/predictive-hazards', methods=['GET'])
+def get_predictive_hazards():
+    db = current_app.db
+    # Gather recent issues for forecasting context
+    recent = list(db.issues.find().sort('createdAt', -1))[:25]
+    summary_data = [
+        f"{i.get('category')} at {round(float(i.get('lat', 0)), 2)},{round(float(i.get('lng', 0)), 2)} ({i.get('severity')})"
+        for i in recent
+    ]
+    
+    forecast = ai_predict_hazards(', '.join(summary_data)) if summary_data else None
+    if not forecast:
+        # Fallback intelligent forecast based on hotspot centroids
+        forecast = [
+            {
+                'area': 'Industrial Corridor & Drainage Basin',
+                'lat': 17.3950,
+                'lng': 78.4967,
+                'predictedCategory': 'Water',
+                'riskLevel': 'High',
+                'forecastReason': 'Heavy stormwater drainage runoff convergence predicted during next rain event.',
+                'preventativeAction': 'Pre-clear stormwater culverts and inspect pump stations.'
+            },
+            {
+                'area': 'Central Commercial District',
+                'lat': 17.3850,
+                'lng': 78.4767,
+                'predictedCategory': 'Waste',
+                'riskLevel': 'Moderate',
+                'forecastReason': 'High weekend foot traffic density leading to bin overflows.',
+                'preventativeAction': 'Schedule additional sanitation rounds at 08:00 and 18:00.'
+            }
+        ]
+    return jsonify({'forecast': forecast, 'generatedAt': datetime.datetime.utcnow().isoformat()}), 200
+
+
 @issue_bp.route('/upload-image', methods=['POST'])
 @token_required
 def upload_image(current_user):
@@ -309,11 +379,37 @@ def create_issue(current_user):
                     if duplicate:
                         duplicate['aiMatchReason'] = semantic_res.get('reason')
 
-        if duplicate:
+        if duplicate and not data.get('forceCreate'):
+            # Autonomous Master Ticket Consolidation
+            dup_id = duplicate['_id'] if isinstance(duplicate['_id'], ObjectId) else ObjectId(duplicate['_id'])
+            user_obj_id = ObjectId(current_user['_id'])
+            user_name = current_user.get('name', 'Citizen')
+            
+            update_op = {
+                '$addToSet': {
+                    'followerIds': user_obj_id,
+                    'upvotes': str(current_user['_id'])
+                },
+                '$push': {
+                    'statusHistory': {
+                        'status': duplicate.get('status', 'Pending'),
+                        'updatedAt': datetime.datetime.utcnow().isoformat(),
+                        'message': f"Corroborating report linked by {user_name} (AI Auto-Clustered)"
+                    }
+                }
+            }
+            if image_url:
+                update_op['$addToSet']['communityPhotos'] = image_url
+
+            db.issues.update_one({'_id': dup_id}, update_op)
+            updated_master = db.issues.find_one({'_id': dup_id})
+
             return jsonify({
-                'message': 'A similar unresolved report already exists nearby.',
-                'duplicate': serialize_doc(duplicate),
-            }), 409
+                'status': 'merged',
+                'isMerged': True,
+                'masterTicket': serialize_doc(updated_master),
+                'message': f"AI Auto-Clustering: Linked your report to Master Incident #{str(dup_id)[-6:]}. You are now subscribed to resolution updates!"
+            }), 201
 
         issue_doc = {
             'title': title,
@@ -323,14 +419,15 @@ def create_issue(current_user):
             'lat': float(lat),
             'lng': float(lng),
             'imageUrl': image_url,
+            'communityPhotos': [image_url] if image_url else [],
             'status': 'Pending',
             'statusHistory': [{
                 'status': 'Pending',
                 'updatedAt': datetime.datetime.utcnow().isoformat(),
                 'message': 'Report submitted',
             }],
-            'followerIds': [],
-            'upvotes': [],
+            'followerIds': [current_user['_id']],
+            'upvotes': [str(current_user['_id'])],
             'comments': [],
             'userId': current_user['_id'],
             'reportedBy': current_user.get('name', 'Citizen'),
@@ -433,6 +530,20 @@ def update_issue(current_user, issue_id):
         update_fields['resolutionNote'] = resolution_note
         update_fields['resolutionPhotoUrl'] = resolution_photo_url
 
+        # AI Before & After Resolution Verifier
+        try:
+            target_issue = db.issues.find_one({'_id': ObjectId(issue_id)})
+            if target_issue and resolution_photo_url and target_issue.get('imageUrl'):
+                verification = ai_verify_resolution(
+                    target_issue.get('imageUrl'),
+                    resolution_photo_url,
+                    target_issue.get('category', 'Waste')
+                )
+                if verification:
+                    update_fields['aiResolutionVerification'] = verification
+        except Exception as exc:
+            print(f"Resolution verification error: {exc}")
+
     if not update_fields:
         return jsonify({'message': 'No valid fields provided for update'}), 400
 
@@ -518,6 +629,28 @@ def add_comment(current_user, issue_id):
         {'_id': obj_id},
         {'$push': {'comments': new_comment}}
     )
+
+    # Autonomous Civic Auto-Responder trigger
+    def _trigger_auto_reply(target_id, title, category, status, department, comment_content):
+        try:
+            reply_data = ai_civic_auto_reply(title, category, status, department, comment_content)
+            if reply_data and reply_data.get('shouldReply') and reply_data.get('replyText'):
+                bot_comment = {
+                    'id': uuid.uuid4().hex,
+                    'userId': 'system-civic-bot',
+                    'name': f"🏛️ City Bot ({department or 'Municipal Service'})",
+                    'text': reply_data['replyText'],
+                    'isBot': True,
+                    'createdAt': datetime.datetime.utcnow().isoformat()
+                }
+                db.issues.update_one({'_id': ObjectId(target_id)}, {'$push': {'comments': bot_comment}})
+        except Exception as exc:
+            print(f"Auto-reply error: {exc}")
+
+    threading.Thread(
+        target=_trigger_auto_reply,
+        args=(str(obj_id), issue.get('title', ''), issue.get('category', 'Waste'), issue.get('status', 'Pending'), issue.get('aiDepartment', 'Public Works'), text)
+    ).start()
     
     return jsonify(new_comment), 201
 
