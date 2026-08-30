@@ -30,6 +30,13 @@ EcoTracker is a modern Smart City portal that enables citizens to report local e
 - **🚚 AI Route Optimization for Cleanup Crews:** Calculates the most efficient driving path between all open actionable issues using Haversine distances and a Greedy TSP algorithm, generating an interactive route map.
 - **📡 Simulated IoT Sensor Integration:** Fetches simulated real-time smart city telemetry (Air Quality, Water Pressure, Noise, Drainage) and renders color-coded, pulsing nodes on the Leaflet map.
 - **💰 AI Budget & Cost Estimator:** The AI acts as a municipal accountant, calculating estimated maintenance costs and labor budgets for every Work Order, which roll up into a live YTD Financial module on the admin dashboard.
+
+### 📱 100% Mobile & Android Ready
+All features (including the AI Suite) are fully responsive and optimized for mobile devices, including small Android phones. 
+- **Voice Reporting:** Uses native Android/iOS microphone dialogs and automatically detects the device's system language for multilingual support. *(Note: Voice reporting requires an HTTPS connection in production).*
+- **Camera Integration:** Tap the new 📷 Camera button to instantly open your phone's rear camera to capture and auto-categorize an issue on the go.
+- **Responsive Overlays:** The Route Optimizer slides up as a native-feeling bottom sheet, and map overlays dynamically adapt to small screens.
+
 ## 🛠️ Tech Stack
 
 - **Frontend:** React 18, Vite, React Router, Leaflet (Maps), Recharts, HTML5 Canvas (Particle animations).
