@@ -420,9 +420,6 @@ def create_issue(current_user):
     if not title or lat is None or lng is None:
         return jsonify({'message': 'Title, latitude, and longitude are required'}), 400
 
-    if category not in CATEGORY_REQUIREMENTS:
-        return jsonify({'message': 'Invalid issue category'}), 400
-
     image_url = data.get('imageUrl', '')
     if not validate_image_reference(image_url):
         return jsonify({'message': 'Image must be a valid HTTP(S) URL.'}), 400
