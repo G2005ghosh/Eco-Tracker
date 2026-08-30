@@ -114,21 +114,21 @@ const Landing = () => {
 
   // ── Dept Bento Data ──────────────────────────────────────────────
   const depts = [
-    { icon: '🗑️', name: 'Waste Management',   desc: 'Track and report illegal dumping, overflowing bins, and litter zones.',    color: '#fef3c7', border: '#f59e0b', count: impact?.categoryTrends?.['Waste'] ?? '—' },
-    { icon: '🚰', name: 'Water & Sewage',      desc: 'Report leakages, contamination, flooding, and sewage overflow incidents.',  color: '#e0f2fe', border: '#0284c7', count: impact?.categoryTrends?.['Water Leak'] ?? '—' },
-    { icon: '🛣️', name: 'Public Works',        desc: 'Potholes, broken pavements, damaged roads, and infrastructure hazards.',   color: '#f1f5f9', border: '#64748b', count: impact?.categoryTrends?.['Infrastructure'] ?? '—' },
-    { icon: '🌳', name: 'Parks & Environment', desc: 'Fallen trees, air quality concerns, and green space maintenance issues.',   color: '#dcfce7', border: '#059669', count: impact?.categoryTrends?.['Fallen Tree'] ?? '—' },
-    { icon: '🚨', name: 'Illegal Dumping',     desc: 'Report unauthorized disposal of materials and hazardous waste deposits.',   color: '#fee2e2', border: '#dc2626', count: impact?.categoryTrends?.['Illegal Dumping'] ?? '—' },
-    { icon: '💨', name: 'Air Quality',         desc: 'Monitor and report industrial emissions and air pollution incidents.',       color: '#ede9fe', border: '#7c3aed', count: impact?.categoryTrends?.['Air Pollution'] ?? '—' },
+    { icon: '🗑️', name: 'Waste Management',   desc: 'Track and report illegal dumping, overflowing bins, and litter zones.',    color: '#fef3c7', border: '#f59e0b', count: impact?.categoryTrends?.['Waste'] ?? 0, category: 'Waste' },
+    { icon: '🚰', name: 'Water & Sewage',      desc: 'Report leakages, contamination, flooding, and sewage overflow incidents.',  color: '#e0f2fe', border: '#0284c7', count: (impact?.categoryTrends?.['Water'] ?? impact?.categoryTrends?.['Water Leak']) ?? 0, category: 'Water' },
+    { icon: '🛣️', name: 'Infrastructure & Roads', desc: 'Potholes, broken pavements, damaged roads, and infrastructure hazards.', color: '#f1f5f9', border: '#64748b', count: impact?.categoryTrends?.['Infrastructure'] ?? 0, category: 'Infrastructure' },
+    { icon: '🏛️', name: 'Public Property',    desc: 'Damaged street lights, vandalized utilities, and public facility repairs.', color: '#dcfce7', border: '#059669', count: impact?.categoryTrends?.['Public Property'] ?? 0, category: 'Public Property' },
+    { icon: '🚨', name: 'Illegal Dumping',     desc: 'Report unauthorized disposal of materials and hazardous waste deposits.',   color: '#fee2e2', border: '#dc2626', count: impact?.categoryTrends?.['Illegal Dumping'] ?? 0, category: 'Waste' },
+    { icon: '🌳', name: 'Parks & Environment', desc: 'Fallen trees, air pollution concerns, and municipal green space issues.',    color: '#ede9fe', border: '#7c3aed', count: (impact?.categoryTrends?.['Other'] ?? impact?.categoryTrends?.['Air Pollution']) ?? 0, category: 'Other' },
   ];
 
   // ── Process Steps ────────────────────────────────────────────────
   const steps = [
-    { icon: '📍', label: 'Citizen Files Report',    desc: 'Drop a geo-tagged pin on the map with photo evidence and description.' },
-    { icon: '🤖', label: 'AI Auto-Categorizes',      desc: 'Our AI instantly classifies category, severity, and routes to the right department.' },
-    { icon: '🏢', label: 'Department is Notified',   desc: 'The responsible city department receives an instant alert and ticket.' },
-    { icon: '🚚', label: 'Field Crew Dispatched',    desc: 'Maintenance crew is dispatched with full location and photo details.' },
-    { icon: '✅', label: 'Resolved & Citizen Notified', desc: 'Issue is marked Resolved and the reporter receives a confirmation email.' },
+    { icon: '📍', label: 'Citizen Files Report',    desc: 'Drop a geo-tagged pin on the map with photo evidence, voice dictation, and description.' },
+    { icon: '🤖', label: 'AI Auto-Categorizes',      desc: 'Our multimodal AI instantly classifies category, severity, and routes to the responsible department.' },
+    { icon: '🏢', label: 'Department is Notified',   desc: 'The responsible municipal office receives an automated dispatch sheet and incident alert.' },
+    { icon: '🚚', label: 'Field Crew Dispatched',    desc: 'Autonomous route optimization guides cleanup crews via the shortest transit path.' },
+    { icon: '✅', label: 'Resolved & Citizen Notified', desc: 'AI verifies cleanup quality and updates the reporter with real-time status changes.' },
   ];
 
   return (
@@ -145,9 +145,9 @@ const Landing = () => {
           <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: emerald, display: 'inline-block' }} />
           <strong style={{ color: '#fff', fontWeight: '600' }}>EcoTracker Portal</strong>
           <span className="banner-separator" style={{ color: '#64748b' }}>&nbsp;|&nbsp;</span>
-          <span className="banner-status" style={{ fontSize: '13px' }}>System Operational</span>
+          <span className="banner-status" style={{ fontSize: '13px' }}>Live Smart City Network</span>
         </div>
-        <div className="banner-time" style={{ fontSize: '13px', color: '#cbd5e1' }}>{currentTime.toLocaleTimeString()} IST</div>
+        <div className="banner-time" style={{ fontSize: '13px', color: '#cbd5e1' }}>{currentTime.toLocaleTimeString()}</div>
       </div>
 
       {/* ── Hero Section ──────────────────────────────────── */}
@@ -161,7 +161,7 @@ const Landing = () => {
               padding: '4px 16px', fontSize: '12px', fontWeight: '600',
               border: `1px solid #d1fae5`, marginBottom: '24px', textTransform: 'uppercase', letterSpacing: '1px'
             }}>
-              Municipal Environmental Portal
+              Municipal Environmental Intelligence
             </div>
 
             <h1 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: '800', color: navy, margin: '0 0 24px', lineHeight: 1.15, letterSpacing: '-1px' }}>
@@ -171,7 +171,7 @@ const Landing = () => {
             <p style={{ color: slate, fontSize: 'clamp(1.1rem, 2vw, 1.25rem)', maxWidth: '580px', margin: '0 0 40px', lineHeight: 1.6 }}>
               The official portal for municipal environmental reporting.
               Submit geo-tagged hazard data, track real-time government responses,
-              and maintain community safety standards.
+              and collaborate for a cleaner, safer city.
             </p>
 
             <div style={{ marginBottom: '40px' }}>
@@ -183,14 +183,26 @@ const Landing = () => {
                 background: navy, color: '#fff', border: 'none',
                 padding: '14px 28px', borderRadius: '6px', fontWeight: '600',
                 fontSize: '15px', cursor: 'pointer', transition: 'opacity 0.2s',
-                display: 'flex', alignItems: 'center', justifyContent: 'center'
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
               }}
                 onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
                 onMouseLeave={e => e.currentTarget.style.opacity = '1'}
               >
-                {user ? 'Enter Dashboard' : 'Authenticate to Report'}
+                {user ? (user.role === 'admin' || user.isAdmin ? '🛡️ Open Admin Dashboard' : '🗺️ Open Map Portal') : '🚀 Authenticate to Report'}
               </button>
-              {!user && (
+              {user ? (
+                <Link to="/my-reports" style={{
+                  background: '#fff', color: navy, border: `1px solid ${navy}`,
+                  padding: '14px 28px', borderRadius: '6px', fontWeight: '600',
+                  fontSize: '15px', cursor: 'pointer', textDecoration: 'none',
+                  transition: 'background 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'
+                }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'}
+                  onMouseLeave={e => e.currentTarget.style.background = '#fff'}
+                >
+                  📋 My Reports
+                </Link>
+              ) : (
                 <Link to="/register" style={{
                   background: '#fff', color: navy, border: `1px solid ${navy}`,
                   padding: '14px 28px', borderRadius: '6px', fontWeight: '600',
@@ -317,12 +329,14 @@ const Landing = () => {
           <div className="landing-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             {depts.map(dept => (
               <div key={dept.name}
+                onClick={handleAccess}
+                title="Click to explore and report cases in this division"
                 style={{
                   background: '#fff', borderRadius: '8px', padding: '32px 24px',
-                  border: `1px solid #e2e8f0`, cursor: 'default',
+                  border: `1px solid #e2e8f0`, cursor: 'pointer',
                   borderLeft: `4px solid ${dept.border}`,
                   boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                  transition: 'transform 0.2s, box-shadow 0.2s',
+                  transition: 'transform 0.2s, box-shadow 0.2s, border-color 0.2s',
                   display: 'flex', flexDirection: 'column'
                 }}
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.1)'; }}
@@ -338,6 +352,9 @@ const Landing = () => {
                 </div>
                 <div style={{ fontWeight: '600', fontSize: '18px', color: navy, marginBottom: '12px' }}>{dept.name}</div>
                 <div style={{ color: slate, fontSize: '14px', lineHeight: 1.6, flex: 1 }}>{dept.desc}</div>
+                <div style={{ marginTop: '16px', color: emerald, fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  Report or View Live →
+                </div>
               </div>
             ))}
           </div>
