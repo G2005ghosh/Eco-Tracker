@@ -76,9 +76,13 @@ def validate_image_reference(image_url):
         return True
     if not isinstance(image_url, str):
         return False
-
+    # Allow Cloudinary / CDN URLs, local upload URLs, and base64 data URIs
     parsed = urlparse(image_url)
-    return parsed.scheme in {'http', 'https', 'data'} and len(image_url) <= 5 * 1024 * 1024 # Relaxed length limit for base64 (5MB)
+    if parsed.scheme == 'data':
+        return True  # base64 data URI
+    if parsed.scheme in {'http', 'https'}:
+        return True  # any http/https URL (includes localhost and CDN)
+    return False
 
 
 def detect_image_extension(file_stream):
@@ -289,19 +293,24 @@ def get_or_create_work_order(current_user, issue_id):
 
 @issue_bp.route('/predictive-hazards', methods=['GET'])
 def get_predictive_hazards():
-    db = current_app.db
-    # Gather recent issues for forecasting context
-    recent = list(db.issues.find().sort('createdAt', -1))[:25]
-    summary_data = []
-    for i in recent:
-        try:
-            lat = round(float(i.get('lat') or 0), 2)
-            lng = round(float(i.get('lng') or 0), 2)
-            summary_data.append(f"{i.get('category')} at {lat},{lng} ({i.get('severity')})")
-        except ValueError:
-            continue
-    
-    forecast = ai_predict_hazards(', '.join(summary_data)) if summary_data else None
+    try:
+        db = current_app.db
+        # Gather recent issues for forecasting context
+        recent = list(db.issues.find().sort('createdAt', -1))[:25]
+        summary_data = []
+        for i in recent:
+            try:
+                lat = round(float(i.get('lat') or 0), 2)
+                lng = round(float(i.get('lng') or 0), 2)
+                summary_data.append(f"{i.get('category')} at {lat},{lng} ({i.get('severity')})")
+            except (ValueError, TypeError):
+                continue
+
+        forecast = ai_predict_hazards(', '.join(summary_data)) if summary_data else None
+    except Exception as e:
+        current_app.logger.warning('Predictive hazards fetch error: %s', e)
+        forecast = None
+
     if not forecast:
         # Fallback intelligent forecast based on hotspot centroids
         forecast = [
@@ -397,13 +406,13 @@ def upload_image(current_user):
                 allowed_formats=['png', 'jpg', 'gif', 'webp'],
             )
             return jsonify({'imageUrl': uploaded['secure_url']}), 201
-        except Exception:
-            current_app.logger.exception('Cloudinary image upload failed')
-            return jsonify({'message': 'Image upload service is unavailable'}), 503
+        except Exception as e:
+            current_app.logger.warning('Cloudinary upload failed (%s), falling back to local storage.', e)
+            image.stream.seek(0)  # Reset stream after failed Cloudinary attempt
 
     filename = f'{uuid.uuid4().hex}.{extension}'
     image.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
-    return jsonify({'imageUrl': f"{request.url_root.rstrip('/')}/uploads/{filename}"}), 201
+    return jsonify({'imageUrl': f"{request.host_url.rstrip('/')}/uploads/{filename}"}), 201
 
 @issue_bp.route('', methods=['POST'])
 @token_required
@@ -414,6 +423,7 @@ def create_issue(current_user):
     title = data.get('title')
     category = data.get('category', 'Waste')
     severity = data.get('severity', 'Medium')
+    details = data.get('details', {}) or {}
     lat = data.get('lat')
     lng = data.get('lng')
 
