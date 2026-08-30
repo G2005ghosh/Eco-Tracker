@@ -354,18 +354,13 @@ const Landing = () => {
           <div className="landing-bento-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
             {depts.map(dept => (
               <div key={dept.name}
-                onClick={handlePortalAccess}
-                title="Click to explore and report cases in this division"
                 style={{
                   background: '#fff', borderRadius: '8px', padding: '32px 24px',
-                  border: `1px solid #e2e8f0`, cursor: 'pointer',
+                  border: `1px solid #e2e8f0`, cursor: 'default',
                   borderLeft: `4px solid ${dept.border}`,
                   boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                  transition: 'transform 0.2s, box-shadow 0.2s, border-color 0.2s',
                   display: 'flex', flexDirection: 'column'
                 }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.1)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)'; }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
                   <div style={{ fontSize: '28px' }}>
@@ -382,6 +377,7 @@ const Landing = () => {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         </div>
       </section>
