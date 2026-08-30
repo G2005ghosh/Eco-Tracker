@@ -49,17 +49,24 @@ def distance_in_meters(lat_a, lng_a, lat_b, lng_b):
     return earth_radius * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
-def find_duplicate_issue(db, title, category, lat, lng):
+def find_duplicate_issue(db, title, category, lat, lng, image_url=None):
     title_terms = normalized_terms(title)
     for issue in db.issues.find({'status': {'$ne': 'Resolved'}}):
+        # Image URL exact match — strongest signal (same photo = same incident)
+        if image_url and issue.get('imageUrl') and image_url == issue.get('imageUrl'):
+            return issue
+
         if issue.get('category') != category:
             continue
+
+        # Text overlap check — lowered threshold to 0.4 for better recall
         issue_terms = normalized_terms(issue.get('title', ''))
-        overlap = len(title_terms & issue_terms)
-        if not overlap or overlap / max(len(title_terms), len(issue_terms), 1) < 0.6:
-            continue
-        if distance_in_meters(float(lat), float(lng), issue['lat'], issue['lng']) <= DUPLICATE_RADIUS_METERS:
-            return issue
+        if title_terms and issue_terms:
+            overlap = len(title_terms & issue_terms)
+            ratio = overlap / max(len(title_terms), len(issue_terms), 1)
+            if ratio >= 0.4 and distance_in_meters(float(lat), float(lng), issue['lat'], issue['lng']) <= DUPLICATE_RADIUS_METERS:
+                return issue
+
     return None
 
 
@@ -457,7 +464,7 @@ def create_issue(current_user):
         return jsonify({'message': 'Image must be a valid HTTP(S) URL.'}), 400
 
     try:
-        duplicate = find_duplicate_issue(db, title, category, lat, lng)
+        duplicate = find_duplicate_issue(db, title, category, lat, lng, image_url=image_url or None)
         if not duplicate:
             # Fallback to AI Semantic Check if simple overlap fails
             nearby = list(db.issues.find({
@@ -587,6 +594,29 @@ def follow_issue(current_user, issue_id):
     )
 
     return jsonify({'message': 'You will receive live status notifications for this report.'}), 200
+
+
+@issue_bp.route('/<issue_id>', methods=['DELETE'])
+@token_required
+def delete_issue(current_user, issue_id):
+    try:
+        obj_id = ObjectId(issue_id)
+    except Exception:
+        return jsonify({'message': 'Invalid issue ID'}), 400
+
+    db = current_app.db
+    issue = db.issues.find_one({'_id': obj_id})
+    if not issue:
+        return jsonify({'message': 'Issue not found'}), 404
+
+    # Only the original reporter or an admin can delete
+    user_id_str = str(current_user['_id'])
+    is_admin = current_user.get('role') in ('admin', 'superadmin') or current_user.get('isAdmin')
+    if issue.get('userId') != user_id_str and not is_admin:
+        return jsonify({'message': 'You can only delete your own reports'}), 403
+
+    db.issues.delete_one({'_id': obj_id})
+    return jsonify({'message': 'Report deleted successfully'}), 200
 
 
 @issue_bp.route('/notifications', methods=['GET'])

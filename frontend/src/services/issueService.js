@@ -95,10 +95,19 @@ export const getNotifications = async () => {
     return response.json();
 };
 
+export const deleteIssue = async (issueId) => {
+    const response = await fetch(`${API_URL}/${issueId}`, {
+        method: 'DELETE',
+        headers: getAuthHeader(),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to delete report');
+    return data;
+};
+
 // 4. Update an issue status or admin note (Admin function)
 export const updateIssueStatus = async (issueId, updateData) => {
     const payload = typeof updateData === 'string' ? { status: updateData } : updateData;
-
     const response = await fetch(`${API_URL}/${issueId}`, {
         method: 'PATCH',
         headers: {
@@ -107,8 +116,6 @@ export const updateIssueStatus = async (issueId, updateData) => {
         },
         body: JSON.stringify(payload)
     });
-
-
     if (!response.ok) {
         throw new Error('Failed to update issue status');
     }
@@ -259,6 +266,7 @@ export const issueService = {
     findDuplicates,
     followIssue,
     getNotifications,
+    deleteIssue,
     updateIssueStatus,
     upvoteIssue,
     addComment,
