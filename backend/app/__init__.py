@@ -61,6 +61,23 @@ def create_app():
 
     @app.before_request
     def require_database():
+        # Auto-reconnect if database connection was lost or failed at boot
+        if app.db is None:
+            try:
+                mongodb_uri = os.getenv('MONGODB_URI') or os.getenv('MONGO_URI') or ''
+                if mongodb_uri:
+                    client_kwargs = {'serverSelectionTimeoutMS': 5000}
+                    if mongodb_uri.startswith('mongodb+srv://') or 'tls=true' in mongodb_uri.lower() or 'ssl=true' in mongodb_uri.lower():
+                        client_kwargs['tlsCAFile'] = certifi.where()
+                    
+                    client = MongoClient(mongodb_uri, **client_kwargs)
+                    client.admin.command('ping')
+                    database_name = mongodb_uri.split('/')[-1].split('?')[0] or 'eco_tracker'
+                    app.db = client[database_name]
+                    app.logger.info('Successfully reconnected to MongoDB database %s.', database_name)
+            except Exception as e:
+                app.logger.error('Database auto-reconnect failed: %s', e)
+
         # Browser CORS preflight requests must not depend on the database.
         if request.method != 'OPTIONS' and request.path.startswith('/api/') and app.db is None:
             return jsonify({
