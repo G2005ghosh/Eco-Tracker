@@ -422,9 +422,6 @@ def create_issue(current_user):
 
     if category not in CATEGORY_REQUIREMENTS:
         return jsonify({'message': 'Invalid issue category'}), 400
-    details = data.get('details', {})
-    if not isinstance(details, dict) or any(not details.get(field) for field in CATEGORY_REQUIREMENTS[category]):
-        return jsonify({'message': f'Please provide the required details for {category}.'}), 400
 
     image_url = data.get('imageUrl', '')
     if not validate_image_reference(image_url):
