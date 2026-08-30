@@ -202,7 +202,7 @@ export const getSlaStatus = async () => {
 };
 
 const parseVoiceReport = async (transcript) => {
-    const response = await fetch(`${API_URL}/issues/parse-voice`, {
+    const response = await fetch(`${API_URL}/parse-voice`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -218,7 +218,7 @@ const parseVoiceReport = async (transcript) => {
 };
 
 const getIoTSensors = async () => {
-    const response = await fetch(`${API_URL}/issues/iot-sensors`, { headers: getAuthHeader() });
+    const response = await fetch(`${API_URL}/iot-sensors`, { headers: getAuthHeader() });
     if (!response.ok) throw new Error('Failed to fetch IoT sensors');
     return response.json();
 };

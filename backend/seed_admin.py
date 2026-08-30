@@ -15,7 +15,11 @@ if not MONGODB_URI or not admin_email or not admin_password:
     raise RuntimeError('MONGODB_URI, SEED_ADMIN_EMAIL, and SEED_ADMIN_PASSWORD must be configured.')
 
 try:
-    client = MongoClient(MONGODB_URI, tlsCAFile=certifi.where())
+    if "mongodb+srv" in MONGODB_URI:
+        client = MongoClient(MONGODB_URI, tlsCAFile=certifi.where())
+    else:
+        client = MongoClient(MONGODB_URI)
+        
     db = client['eco_tracker']
 
     # 2. Superadmin Credentials

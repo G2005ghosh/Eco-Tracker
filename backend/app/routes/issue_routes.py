@@ -292,10 +292,14 @@ def get_predictive_hazards():
     db = current_app.db
     # Gather recent issues for forecasting context
     recent = list(db.issues.find().sort('createdAt', -1))[:25]
-    summary_data = [
-        f"{i.get('category')} at {round(float(i.get('lat', 0)), 2)},{round(float(i.get('lng', 0)), 2)} ({i.get('severity')})"
-        for i in recent
-    ]
+    summary_data = []
+    for i in recent:
+        try:
+            lat = round(float(i.get('lat') or 0), 2)
+            lng = round(float(i.get('lng') or 0), 2)
+            summary_data.append(f"{i.get('category')} at {lat},{lng} ({i.get('severity')})")
+        except ValueError:
+            continue
     
     forecast = ai_predict_hazards(', '.join(summary_data)) if summary_data else None
     if not forecast:
