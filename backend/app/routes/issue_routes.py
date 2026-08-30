@@ -152,34 +152,53 @@ def find_duplicates(current_user):
 @issue_bp.route('/impact', methods=['GET'])
 def get_public_impact():
     now = datetime.datetime.now(datetime.timezone.utc)
-    category_counts, hotspot_counts, resolution_hours = {}, {}, []
-    resolved_this_month = resolved_total = total_reports = 0
-    for issue in current_app.db.issues.find():
-        total_reports += 1
-        category = issue.get('category', 'Other')
-        category_counts[category] = category_counts.get(category, 0) + 1
-        hotspot = f"{round(float(issue.get('lat', 0)), 2)}, {round(float(issue.get('lng', 0)), 2)}"
-        hotspot_counts[hotspot] = hotspot_counts.get(hotspot, 0) + 1
-        if issue.get('status') == 'Resolved':
-            resolved_total += 1
-            history = issue.get('statusHistory', [])
-            resolved_event = next((event for event in reversed(history) if event.get('status') == 'Resolved'), None)
-            resolved_at = parse_timestamp((resolved_event or {}).get('updatedAt') or issue.get('updatedAt'))
-            created_at = parse_timestamp(issue.get('createdAt'))
-            if resolved_at and created_at:
-                if resolved_at.tzinfo is None:
-                    resolved_at = resolved_at.replace(tzinfo=datetime.timezone.utc)
-                if created_at.tzinfo is None:
-                    created_at = created_at.replace(tzinfo=datetime.timezone.utc)
-                resolution_hours.append((resolved_at - created_at).total_seconds() / 3600)
-                if resolved_at.year == now.year and resolved_at.month == now.month:
-                    resolved_this_month += 1
-    hotspots = [{'area': area, 'reports': count} for area, count in sorted(hotspot_counts.items(), key=lambda item: item[1], reverse=True)[:5]]
+    category_counts = {}
+    hotspot_counts = {}
+    resolution_hours = []
+    
+    total_reports = 0
+    resolved_total = 0
+    resolved_this_month = 0
+    
+    try:
+        for issue in current_app.db.issues.find():
+            total_reports += 1
+            cat = issue.get('category', 'Other')
+            category_counts[cat] = category_counts.get(cat, 0) + 1
+            
+            lat = issue.get('lat')
+            lng = issue.get('lng')
+            if lat and lng:
+                hotspot = f"Zone {round(float(lat), 2)}°N, {round(float(lng), 2)}°E"
+                hotspot_counts[hotspot] = hotspot_counts.get(hotspot, 0) + 1
+
+            if issue.get('status') == 'Resolved':
+                resolved_total += 1
+                history = issue.get('statusHistory', [])
+                resolved_event = next((event for event in reversed(history) if event.get('status') == 'Resolved'), None)
+                resolved_at = parse_timestamp((resolved_event or {}).get('updatedAt') or issue.get('updatedAt'))
+                created_at = parse_timestamp(issue.get('createdAt'))
+                if resolved_at and created_at:
+                    if resolved_at.tzinfo is None:
+                        resolved_at = resolved_at.replace(tzinfo=datetime.timezone.utc)
+                    if created_at.tzinfo is None:
+                        created_at = created_at.replace(tzinfo=datetime.timezone.utc)
+                    resolution_hours.append((resolved_at - created_at).total_seconds() / 3600)
+                    if resolved_at.year == now.year and resolved_at.month == now.month:
+                        resolved_this_month += 1
+    except Exception as e:
+        current_app.logger.warning('Impact database aggregation error: %s', e)
+
+    resolution_rate = round((resolved_total / total_reports) * 100) if total_reports > 0 else 0
+    avg_hours = round(sum(resolution_hours) / len(resolution_hours), 1) if resolution_hours else 0
+
+    hotspots = [{'area': area, 'reports': count} for area, count in sorted(hotspot_counts.items(), key=lambda item: item[1], reverse=True)[:6]]
+
     return jsonify({
         'totalReports': total_reports,
         'resolvedThisMonth': resolved_this_month,
-        'resolutionRate': round((resolved_total / total_reports) * 100) if total_reports else 0,
-        'averageResolutionHours': round(sum(resolution_hours) / len(resolution_hours), 1) if resolution_hours else None,
+        'resolutionRate': resolution_rate,
+        'averageResolutionHours': avg_hours,
         'categoryTrends': category_counts,
         'hotspots': hotspots,
     }), 200

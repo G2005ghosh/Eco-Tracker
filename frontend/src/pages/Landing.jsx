@@ -89,7 +89,14 @@ const Landing = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [impact, setImpact] = useState(null);
+  const [impact, setImpact] = useState({
+    totalReports: 0,
+    resolutionRate: 0,
+    averageResolutionHours: 0,
+    resolvedThisMonth: 0,
+    categoryTrends: {},
+    hotspots: []
+  });
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -97,7 +104,13 @@ const Landing = () => {
   }, []);
 
   useEffect(() => {
-    issueService.getPublicImpact().then(setImpact).catch(() => setImpact(null));
+    issueService.getPublicImpact()
+      .then(data => {
+        if (data && typeof data === 'object') {
+          setImpact(data);
+        }
+      })
+      .catch(err => console.error('Failed to load real impact data:', err));
   }, []);
 
   const handleAccess = () => {
@@ -114,12 +127,12 @@ const Landing = () => {
 
   // ── Dept Bento Data ──────────────────────────────────────────────
   const depts = [
-    { icon: '🗑️', name: 'Waste Management',   desc: 'Track and report illegal dumping, overflowing bins, and litter zones.',    color: '#fef3c7', border: '#f59e0b', count: impact?.categoryTrends?.['Waste'] ?? 0, category: 'Waste' },
-    { icon: '🚰', name: 'Water & Sewage',      desc: 'Report leakages, contamination, flooding, and sewage overflow incidents.',  color: '#e0f2fe', border: '#0284c7', count: (impact?.categoryTrends?.['Water'] ?? impact?.categoryTrends?.['Water Leak']) ?? 0, category: 'Water' },
-    { icon: '🛣️', name: 'Infrastructure & Roads', desc: 'Potholes, broken pavements, damaged roads, and infrastructure hazards.', color: '#f1f5f9', border: '#64748b', count: impact?.categoryTrends?.['Infrastructure'] ?? 0, category: 'Infrastructure' },
-    { icon: '🏛️', name: 'Public Property',    desc: 'Damaged street lights, vandalized utilities, and public facility repairs.', color: '#dcfce7', border: '#059669', count: impact?.categoryTrends?.['Public Property'] ?? 0, category: 'Public Property' },
-    { icon: '🚨', name: 'Illegal Dumping',     desc: 'Report unauthorized disposal of materials and hazardous waste deposits.',   color: '#fee2e2', border: '#dc2626', count: impact?.categoryTrends?.['Illegal Dumping'] ?? 0, category: 'Waste' },
-    { icon: '🌳', name: 'Parks & Environment', desc: 'Fallen trees, air pollution concerns, and municipal green space issues.',    color: '#ede9fe', border: '#7c3aed', count: (impact?.categoryTrends?.['Other'] ?? impact?.categoryTrends?.['Air Pollution']) ?? 0, category: 'Other' },
+    { icon: '🗑️', name: 'Waste Management',   desc: 'Track and report illegal dumping, overflowing bins, and litter zones.',    color: '#fef3c7', border: '#f59e0b', count: impact.categoryTrends?.['Waste'] ?? 0, category: 'Waste' },
+    { icon: '🚰', name: 'Water & Sewage',      desc: 'Report leakages, contamination, flooding, and sewage overflow incidents.',  color: '#e0f2fe', border: '#0284c7', count: (impact.categoryTrends?.['Water'] ?? impact.categoryTrends?.['Water Leak']) ?? 0, category: 'Water' },
+    { icon: '🛣️', name: 'Infrastructure & Roads', desc: 'Potholes, broken pavements, damaged roads, and infrastructure hazards.', color: '#f1f5f9', border: '#64748b', count: impact.categoryTrends?.['Infrastructure'] ?? 0, category: 'Infrastructure' },
+    { icon: '🏛️', name: 'Public Property',    desc: 'Damaged street lights, vandalized utilities, and public facility repairs.', color: '#dcfce7', border: '#059669', count: impact.categoryTrends?.['Public Property'] ?? 0, category: 'Public Property' },
+    { icon: '🚨', name: 'Illegal Dumping',     desc: 'Report unauthorized disposal of materials and hazardous waste deposits.',   color: '#fee2e2', border: '#dc2626', count: impact.categoryTrends?.['Illegal Dumping'] ?? 0, category: 'Waste' },
+    { icon: '🌳', name: 'Parks & Environment', desc: 'Fallen trees, air pollution concerns, and municipal green space issues.',    color: '#ede9fe', border: '#7c3aed', count: impact.categoryTrends?.['Other'] ?? 0, category: 'Other' },
   ];
 
   // ── Process Steps ────────────────────────────────────────────────
@@ -270,10 +283,10 @@ const Landing = () => {
       <section style={{ background: navy, padding: '64px 32px' }}>
         <div className="landing-stats-grid" style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px' }}>
           {[
-            { label: 'Reports Logged',       value: impact?.totalReports ?? 0,              suffix: '+', borderTop: '#60a5fa' },
-            { label: 'Resolution Rate',       value: impact?.resolutionRate ?? 0,            suffix: '%', borderTop: '#34d399' },
-            { label: 'Avg. Response Time',    value: impact?.averageResolutionHours ?? 0,    suffix: 'h', borderTop: '#fbbf24' },
-            { label: 'Resolved This Month',   value: impact?.resolvedThisMonth ?? 0,         suffix: '',  borderTop: '#f472b6' },
+            { label: 'Reports Logged',       value: impact.totalReports ?? 0,              suffix: '',   borderTop: '#60a5fa' },
+            { label: 'Resolution Rate',       value: impact.resolutionRate ?? 0,            suffix: '%', borderTop: '#34d399' },
+            { label: 'Avg. Response Time',    value: impact.averageResolutionHours ?? 0,    suffix: 'h', borderTop: '#fbbf24' },
+            { label: 'Resolved This Month',   value: impact.resolvedThisMonth ?? 0,         suffix: '',  borderTop: '#f472b6' },
           ].map(stat => (
             <div key={stat.label} style={{ background: '#fff', borderRadius: '8px', padding: '32px 24px', borderTop: `4px solid ${stat.borderTop}`, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', textAlign: 'center' }}>
               <div style={{ fontSize: '2.5rem', fontWeight: '700', color: navy, lineHeight: 1 }}>
@@ -366,7 +379,7 @@ const Landing = () => {
         <div style={{ display: 'flex', gap: '64px', animation: 'marquee 25s linear infinite', width: 'max-content' }}>
           {(impact?.hotspots?.length
             ? [...impact.hotspots, ...impact.hotspots, ...impact.hotspots]
-            : ['District 1: 12 Cases', 'Central: Issue Resolved', 'North Sector: 3 Active', 'South Sector: Maintenance Completed', 'East End: 7 Cases', 'West Side: Checked']
+            : ['🛰️ Live Network Operational', '📍 Real-Time Coordinate Tracking', '🛡️ Municipal Response Dispatch Active', '🌱 EcoTracker Platform Connected']
           ).map((spot, i) => (
             <span key={i} style={{ color: slate, fontSize: '14px', fontWeight: '500', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ width: '6px', height: '6px', background: emerald, borderRadius: '50%' }}></span>
