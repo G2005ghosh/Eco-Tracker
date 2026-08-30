@@ -4,28 +4,35 @@ import { useAuth } from '../context/useAuth';
 import { issueService } from '../services/issueService';
 
 /* ─── Animated Number Ticker ─────────────────────────────────────── */
-const NumberTicker = ({ target, suffix = '', duration = 2000 }) => {
-  const [count, setCount] = useState(0);
+const NumberTicker = ({ target, suffix = '', duration = 1200 }) => {
+  const [count, setCount] = useState(Number(target) || 0);
   const ref = useRef(null);
-  const started = useRef(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !started.current) {
-        started.current = true;
-        const start = Date.now();
-        const tick = () => {
-          const elapsed = Date.now() - start;
-          const progress = Math.min(elapsed / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setCount(Math.floor(eased * target));
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+    const numTarget = Number(target) || 0;
+    if (numTarget === 0) {
+      setCount(0);
+      return;
+    }
+
+    let animationFrameId;
+    const start = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.floor(eased * numTarget));
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(tick);
+      } else {
+        setCount(numTarget);
       }
-    }, { threshold: 0.3 });
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    };
+    animationFrameId = requestAnimationFrame(tick);
+
+    return () => {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    };
   }, [target, duration]);
 
   return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
