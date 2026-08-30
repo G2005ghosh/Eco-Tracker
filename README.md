@@ -19,6 +19,14 @@ EcoTracker is a modern Smart City portal that enables citizens to report local e
 - **Data Export:** Export issue reports to CSV for external processing and record-keeping.
 - **Automated Email Alerts:** (Configurable via SMTP) Notify reporters automatically when their issue's status is updated.
 
+### 🤖 Autonomous AI Suite
+- **📸 AI Before & After Verifier:** Automatically compares the original issue photo with the cleanup photo when marking an issue "Resolved", generating a cleanup quality score (via LLaVA).
+- **🛡️ Auto-Cluster & Ticket Consolidation:** Detects if multiple users report the same issue in the same area and merges them into a single Master Ticket to prevent duplicates.
+- **⚡ Zero-Touch Municipal Work Order Generator:** AI automatically generates a printable municipal dispatch sheet containing recommended crew size, contractor type, equipment, and safety hazards.
+- **⏰ Autonomous SLA Watchdog:** A background scanner automatically escalates issues to "Critical" priority if they breach their resolution timeframe SLA.
+- **💬 AI Civic Auto-Responder:** An official AI bot automatically answers citizens' questions in the comments section based on the current issue status.
+- **🗺️ Predictive Hazard Forecasting:** Projects a glowing heat map on the main portal, predicting future potential hazards based on current report trends.
+
 ## 🛠️ Tech Stack
 
 - **Frontend:** React 18, Vite, React Router, Leaflet (Maps), Recharts, HTML5 Canvas (Particle animations).
