@@ -232,16 +232,62 @@ const Home = () => {
     }
   };
 
-  const handleLocateMe = () => {
-    if (!navigator.geolocation) return toast.error('Geolocation is not supported by your browser.');
+  const [isLocating, setIsLocating] = useState(false);
+
+  const handleLocateMe = (fillPinForm = false) => {
+    if (!navigator.geolocation) {
+      return toast.error('Geolocation is not supported by your browser.');
+    }
+
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      toast('💡 On mobile devices, browsers require HTTPS for GPS access.', { icon: 'ℹ️', duration: 5000 });
+    }
+
+    setIsLocating(true);
+    const toastId = toast.loading('📍 Accessing GPS location...');
+
+    const onSuccess = (pos) => {
+      const coords = [pos.coords.latitude, pos.coords.longitude];
+      setMapCenter(coords);
+      setUserLocationMarker({ 
+        lat: coords[0], 
+        lng: coords[1], 
+        label: `Your Location (±${Math.round(pos.coords.accuracy || 10)}m)` 
+      });
+      setNewPin(prev => ({
+        ...prev,
+        lat: coords[0].toFixed(5),
+        lng: coords[1].toFixed(5)
+      }));
+      setIsLocating(false);
+      toast.success('📍 Located your position!', { id: toastId });
+    };
+
+    const onError = (err) => {
+      // If High Accuracy failed on mobile, retry with low accuracy (Cell/WiFi)
+      navigator.geolocation.getCurrentPosition(
+        onSuccess,
+        (fallbackErr) => {
+          setIsLocating(false);
+          if (fallbackErr.code === 1) {
+            toast.error('Location permission denied. Please allow location access in your browser settings.', { id: toastId, duration: 6000 });
+          } else if (fallbackErr.code === 2) {
+            toast.error('Location unavailable. Please check if your phone GPS/Location is enabled.', { id: toastId, duration: 6000 });
+          } else if (fallbackErr.code === 3) {
+            toast.error('GPS request timed out. Please try again or tap on the map.', { id: toastId, duration: 5000 });
+          } else {
+            toast.error('Unable to retrieve location: ' + fallbackErr.message, { id: toastId });
+          }
+        },
+        { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
+      );
+    };
+
+    // First attempt: High Accuracy GPS (fast timeout of 7s)
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords = [pos.coords.latitude, pos.coords.longitude];
-        setMapCenter(coords);
-        setUserLocationMarker({ lat: coords[0], lng: coords[1], label: 'Your Current Location' });
-        toast.success('Located your position!');
-      },
-      () => toast.error('Unable to retrieve your current location.')
+      onSuccess,
+      onError,
+      { enableHighAccuracy: true, timeout: 7000, maximumAge: 10000 }
     );
   };
 
@@ -644,6 +690,30 @@ const Home = () => {
                 <option value="High">🟠 High</option>
                 <option value="Critical">🔴 Critical</option>
               </select>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <label style={{ margin: 0 }}>Incident Coordinates</label>
+                <button
+                  type="button"
+                  onClick={() => handleLocateMe(true)}
+                  disabled={isLocating}
+                  style={{
+                    padding: '3px 8px',
+                    fontSize: '0.75rem',
+                    borderRadius: '6px',
+                    border: '1px solid #38bdf8',
+                    background: '#f0f9ff',
+                    color: '#0284c7',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}
+                >
+                  {isLocating ? '⌛ Locating...' : '📍 Use Current GPS'}
+                </button>
+              </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <div style={{ flex: 1 }}>
