@@ -18,42 +18,53 @@
 
 ---
 
-## 📸 Visual Showcase
+## 📸 Visual Showcase & Interface Gallery
 
 <div align="center">
 
-### 🗺️ Live GIS Map Portal & Hotspot Intelligence
-*Explore live community issues, IoT telemetry nodes, and AI-predicted hazard zones in real time.*
-<br/><br/>
-<img src="./docs/screenshots/map-portal.png" alt="EcoTracker Live Map Portal" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+### 🗺️ Live GIS Community Map & Spatial Intelligence
+*Full-featured interactive incident map with real-time incident pins, live IoT telemetry streams, and AI hazard forecast layers.*
+
+<a href="./docs/screenshots/map-portal.png">
+  <img src="./docs/screenshots/map-portal.png" alt="EcoTracker Live Map Portal" width="96%" style="border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 8px 30px rgba(0,0,0,0.08);" />
+</a>
 
 <br/><br/>
 
-### 📍 Multi-Modal Issue Reporting (Voice, GPS & AI Vision)
-*Instant incident submission with automatic GPS geocoding, voice-to-text dictation, and Cloudinary media upload.*
-<br/><br/>
-<img src="./docs/screenshots/report-modal.png" alt="EcoTracker Incident Dropper Modal" width="60%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
-
-<br/><br/>
-
-### 🏛️ Executive Admin Command Center & District Operations
-*Scheme-wise categorization, real-time workload queue, auto-escalation alerts, and AI-calculated maintenance budget projections.*
-<br/><br/>
-<img src="./docs/screenshots/admin-dashboard.png" alt="EcoTracker Admin Command Center" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
-
-<br/><br/>
-
-### 📋 Citizen Report Tracking & Badges Dashboard
-*Personalized tracking dashboard with dynamic status filters, real-time resolution timeline updates, and milestone achievement badges.*
-<br/><br/>
-<img src="./docs/screenshots/my-reports.png" alt="EcoTracker My Submitted Reports & Badges" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
-
-<br/><br/>
-
-### 🏆 Community Gamification & Real-Time Leaderboard
-*Civic engagement leaderboard with points calculations (reports, upvotes, comments), dynamic rank tiers, and top-contributor podium.*
-<br/><br/>
-<img src="./docs/screenshots/leaderboard.png" alt="EcoTracker Community Leaderboard & Podium" width="95%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <h4>📍 Multi-Modal Incident Reporting</h4>
+      <p><em>Instant GPS locking, voice-to-text dictation, and direct Cloudinary camera upload.</em></p>
+      <a href="./docs/screenshots/report-modal.png">
+        <img src="./docs/screenshots/report-modal.png" alt="Multi-Modal Incident Dropper Modal" width="100%" style="border-radius: 8px; border: 1px solid #e2e8f0;" />
+      </a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <h4>📋 Citizen Report History & Badges</h4>
+      <p><em>Personalized report tracking with real-time status updates and gamified milestone badges.</em></p>
+      <a href="./docs/screenshots/my-reports.png">
+        <img src="./docs/screenshots/my-reports.png" alt="Citizen Report History and Badges" width="100%" style="border-radius: 8px; border: 1px solid #e2e8f0;" />
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <h4>🏛️ Executive Command Center</h4>
+      <p><em>Scheme-wise workload queues, auto-escalations, and AI budget expenditure forecasts.</em></p>
+      <a href="./docs/screenshots/admin-dashboard.png">
+        <img src="./docs/screenshots/admin-dashboard.png" alt="Executive Admin Command Center" width="100%" style="border-radius: 8px; border: 1px solid #e2e8f0;" />
+      </a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <h4>🏆 Community Leaderboard & Podium</h4>
+      <p><em>Real-time points calculation with dynamic rank tiers, contribution metrics, and top-3 podium.</em></p>
+      <a href="./docs/screenshots/leaderboard.png">
+        <img src="./docs/screenshots/leaderboard.png" alt="Community Leaderboard and Rankings" width="100%" style="border-radius: 8px; border: 1px solid #e2e8f0;" />
+      </a>
+    </td>
+  </tr>
+</table>
 
 </div>
 
