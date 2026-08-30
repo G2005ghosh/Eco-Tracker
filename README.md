@@ -2,6 +2,7 @@
 
 <div align="center">
 
+[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Website-eco--tracker--1--frontend.onrender.com-059669?style=for-the-badge&logo=render&logoColor=white)](https://eco-tracker-1-frontend.onrender.com/)
 [![React](https://img.shields.io/badge/Frontend-React%2018%20%7C%20Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
 [![Python](https://img.shields.io/badge/Backend-Python%203.11%20%7C%20Flask-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://flask.palletsprojects.com/)
 [![MongoDB](https://img.shields.io/badge/Database-MongoDB%20Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
@@ -12,6 +13,14 @@
 <p align="center">
   <strong>An AI-powered civic reporting, environmental tracking, and autonomous municipal dispatch ecosystem.</strong><br />
   Enabling real-time citizen-to-government collaboration through GIS mapping, multi-modal vision AI, predictive hazard models, and live IoT telemetry.
+</p>
+
+<p align="center">
+  <a href="https://eco-tracker-1-frontend.onrender.com/"><strong>🚀 Explore Live Deployment »</strong></a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="#-quickstart--installation"><strong>⚡ Quickstart Setup »</strong></a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="#-visual-showcase--interface-gallery"><strong>📸 View Interface Gallery »</strong></a>
 </p>
 
 </div>
