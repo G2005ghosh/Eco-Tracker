@@ -26,7 +26,10 @@ EcoTracker is a modern Smart City portal that enables citizens to report local e
 - **⏰ Autonomous SLA Watchdog:** A background scanner automatically escalates issues to "Critical" priority if they breach their resolution timeframe SLA.
 - **💬 AI Civic Auto-Responder:** An official AI bot automatically answers citizens' questions in the comments section based on the current issue status.
 - **🗺️ Predictive Hazard Forecasting:** Projects a glowing heat map on the main portal, predicting future potential hazards based on current report trends.
-
+- **🎙️ Multilingual Voice-to-Text Reporting:** Uses browser-native SpeechRecognition to instantly transcribe voice reports in any language, passing the transcript to the AI to auto-populate the report form.
+- **🚚 AI Route Optimization for Cleanup Crews:** Calculates the most efficient driving path between all open actionable issues using Haversine distances and a Greedy TSP algorithm, generating an interactive route map.
+- **📡 Simulated IoT Sensor Integration:** Fetches simulated real-time smart city telemetry (Air Quality, Water Pressure, Noise, Drainage) and renders color-coded, pulsing nodes on the Leaflet map.
+- **💰 AI Budget & Cost Estimator:** The AI acts as a municipal accountant, calculating estimated maintenance costs and labor budgets for every Work Order, which roll up into a live YTD Financial module on the admin dashboard.
 ## 🛠️ Tech Stack
 
 - **Frontend:** React 18, Vite, React Router, Leaflet (Maps), Recharts, HTML5 Canvas (Particle animations).
