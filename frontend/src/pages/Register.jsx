@@ -227,7 +227,7 @@ const Register = () => {
                 <form onSubmit={handleStep1} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <div>
                     <label style={labelStyle}>Legal Full Name</label>
-                    <input type="text" value={name} required placeholder="e.g. Soubhadra Ghosh"
+                    <input type="text" value={name} required placeholder="e.g. Enter Your Name"
                       onFocus={() => setFocusField('name')} onBlur={() => setFocusField('')}
                       onChange={e => setName(e.target.value)} style={inputStyle(focusField === 'name')} />
                   </div>
