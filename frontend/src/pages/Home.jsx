@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 
 import { issueService, analyzeImage } from '../services/issueService';
 import Spinner from '../components/Spinner';
+import { useAuth } from '../context/useAuth';
 
 // Helper to determine pin color based on Severity
 const getSeverityColor = (severity) => {
@@ -75,6 +76,7 @@ const MapClickListener = ({ onMapClick }) => {
 };
 
 const Home = () => {
+  const { user } = useAuth();
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
@@ -254,6 +256,22 @@ const Home = () => {
       setIssues(issues.map(issue => 
         (issue._id || issue.id) === issueId ? { ...issue, upvotes: data.upvotes } : issue
       ));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleDeleteIssue = async (issueId) => {
+    if (!window.confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      await issueService.deleteIssue(issueId);
+      setIssues(issues.filter(issue => (issue._id || issue.id) !== issueId));
+      if (selectedPin && (selectedPin._id || selectedPin.id) === issueId) {
+        setSelectedPin(null);
+      }
+      toast.success('Report deleted successfully');
     } catch (err) {
       toast.error(err.message);
     }
@@ -614,6 +632,31 @@ const Home = () => {
                   >
                     🔔 Follow Updates
                   </button>
+                  {user && (issue.userId === user._id || user.role === 'admin' || user.role === 'superadmin' || user.isAdmin) && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteIssue(issue._id || issue.id);
+                      }}
+                      title="Delete this report"
+                      style={{
+                        background: '#fef2f2',
+                        color: '#ef4444',
+                        border: '1px solid #fecaca',
+                        borderRadius: '4px',
+                        padding: '3px 8px',
+                        cursor: 'pointer',
+                        fontSize: '0.78rem',
+                        fontWeight: '600',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      🗑️ Delete
+                    </button>
+                  )}
                 </div>
                 
                 {selectedPin?._id === issue._id && (

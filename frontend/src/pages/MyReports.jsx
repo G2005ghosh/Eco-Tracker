@@ -14,6 +14,17 @@ const MyReports = () => {
     const userRole = (user?.role || '').toLowerCase();
     const isAdmin = userRole.includes('admin') || user?.isAdmin;
 
+    const handleDelete = async (issueId) => {
+        if (!window.confirm('Are you sure you want to delete this report? This action cannot be undone.')) return;
+        try {
+            await issueService.deleteIssue(issueId);
+            setReports(reports.filter(r => (r._id || r.id) !== issueId));
+        } catch (err) {
+            console.error('Delete failed:', err);
+            alert('Failed to delete report');
+        }
+    };
+
     useEffect(() => {
         const fetchReports = async () => {
             setLoading(true);
@@ -168,7 +179,7 @@ const MyReports = () => {
                                         </span>
                                     )}
                                 </div>
-                                <div>
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
                                     <span style={{
                                         padding: '4px 12px',
                                         borderRadius: '12px',
@@ -179,6 +190,20 @@ const MyReports = () => {
                                     }}>
                                         {report.status || 'Pending'}
                                     </span>
+                                    <button
+                                        onClick={() => handleDelete(report._id || report.id)}
+                                        style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            color: '#ef4444',
+                                            fontSize: '13px',
+                                            cursor: 'pointer',
+                                            padding: '4px 8px',
+                                            fontWeight: '600'
+                                        }}
+                                    >
+                                        Delete
+                                    </button>
                                 </div>
                             </div>
                         ))}
